@@ -16,14 +16,10 @@ button{border:2px solid white;color:white;font-weight:bold;touch-action:none}
 #run{position:absolute;right:25px;bottom:35px;width:75px;height:75px;border-radius:50%;background:#bd3c30}
 #enter{position:absolute;right:25px;bottom:125px;padding:13px 18px;border-radius:15px;background:#287c47;display:none}
 #brake{position:absolute;right:112px;bottom:35px;width:65px;height:65px;border-radius:50%;background:#444}
+#horn{position:absolute;right:115px;bottom:125px;width:65px;height:55px;border-radius:14px;background:#24618c;display:none}
 #status{position:absolute;top:45px;left:0;width:100%;text-align:center;color:white;font-size:13px;pointer-events:none}
-#dashboard{
-position:absolute;top:75px;right:15px;
-background:#111c;color:white;border:2px solid #ffffff80;
-border-radius:12px;padding:10px 16px;
-text-align:center;min-width:105px;pointer-events:none;
-}
-#speedValue{font-size:30px;font-weight:bold;color:#fff}
+#dashboard{position:absolute;top:75px;right:15px;background:#111c;color:white;border:2px solid #ffffff80;border-radius:12px;padding:10px 16px;text-align:center;min-width:105px;pointer-events:none}
+#speedValue{font-size:30px;font-weight:bold;color:white}
 #speedUnit{font-size:11px;color:#ddd}
 </style>
 </head>
@@ -38,6 +34,7 @@ text-align:center;min-width:105px;pointer-events:none;
 <button id="run">RUN</button>
 <button id="enter">دخول السيارة</button>
 <button id="brake">BRAKE</button>
+<button id="horn">بوري</button>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -57,6 +54,7 @@ const sun=new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(30,50,20);
 scene.add(sun);
 
+// الأرض والطريق
 const ground=new THREE.Mesh(
 new THREE.PlaneGeometry(300,300),
 new THREE.MeshStandardMaterial({color:0xb49a70})
@@ -71,6 +69,7 @@ new THREE.MeshStandardMaterial({color:0x444444})
 road.position.y=.04;
 scene.add(road);
 
+// المباني
 function building(x,z){
 const g=new THREE.Group();
 const wall=new THREE.Mesh(
@@ -79,6 +78,7 @@ new THREE.MeshStandardMaterial({color:0xd2c2a0})
 );
 wall.position.y=2.5;
 g.add(wall);
+
 const roof=new THREE.Mesh(
 new THREE.BoxGeometry(8.4,.5,7.4),
 new THREE.MeshStandardMaterial({color:0x806c57})
@@ -101,6 +101,7 @@ new THREE.MeshStandardMaterial({color:0x244c87})
 );
 body.position.y=1.25;
 player.add(body);
+
 const head=new THREE.Mesh(
 new THREE.SphereGeometry(.38,16,12),
 new THREE.MeshStandardMaterial({color:0xc99b76})
@@ -110,11 +111,26 @@ player.add(head);
 player.position.set(0,0,10);
 scene.add(player);
 
-// هايلوكس غمارة قديمة
+// الهايلوكس
 const truck=new THREE.Group();
-const paint=new THREE.MeshStandardMaterial({color:0xd9d9d2,roughness:.65});
+
+const paint=new THREE.MeshStandardMaterial({
+color:0xffffff,
+metalness:.38,
+roughness:.18
+});
+
 const dark=new THREE.MeshStandardMaterial({color:0x292929});
-const glass=new THREE.MeshStandardMaterial({color:0x45616a,roughness:.25,metalness:.2});
+const glass=new THREE.MeshStandardMaterial({
+color:0x45616a,
+roughness:.2,
+metalness:.25
+});
+const chrome=new THREE.MeshStandardMaterial({
+color:0xd8d8d8,
+metalness:.85,
+roughness:.18
+});
 const black=new THREE.MeshStandardMaterial({color:0x171717});
 
 function part(parent,w,h,d,x,y,z,mat){
@@ -124,31 +140,62 @@ parent.add(m);
 return m;
 }
 
+// الشاصي والصدامات
 part(truck,2.1,.45,4.8,0,.85,0,dark);
-part(truck,2.25,.25,.18,0,.65,-2.48,dark);
-part(truck,2.25,.25,.18,0,.65,2.48,dark);
+part(truck,2.25,.25,.18,0,.65,-2.48,chrome);
+part(truck,2.25,.25,.18,0,.65,2.48,chrome);
+
+// الكبوت والمقصورة
 part(truck,2.05,.65,1.45,0,1.45,-1.55,paint);
 part(truck,1.95,1.35,1.85,0,1.75,-.05,paint);
+
+// الزجاج
 part(truck,1.68,.82,.035,0,1.95,-.995,glass);
 part(truck,1.68,.75,.035,0,1.92,.89,glass);
 part(truck,.035,.7,1.45,-.99,1.98,-.05,glass);
 part(truck,.035,.7,1.45,.99,1.98,-.05,glass);
+
+// السقف والصندوق
 part(truck,2.05,.18,1.95,0,2.52,-.05,paint);
 part(truck,2,.16,1.9,0,1.25,1.62,dark);
 part(truck,.13,.65,1.95,-1.02,1.55,1.65,paint);
 part(truck,.13,.65,1.95,1.02,1.55,1.65,paint);
 part(truck,2,.65,.13,0,1.55,2.58,paint);
 
-const lamp=new THREE.MeshStandardMaterial({
-color:0xfff1c4,emissive:0x665522
-});
-part(truck,.48,.3,.05,-.68,1.42,-2.29,lamp);
-part(truck,.48,.3,.05,.68,1.42,-2.29,lamp);
+// المرايا الجانبية
+part(truck,.12,.12,.35,-1.12,2.05,-.65,black);
+part(truck,.12,.12,.35,1.12,2.05,-.65,black);
+part(truck,.18,.28,.12,-1.18,2.12,-.72,chrome);
+part(truck,.18,.28,.12,1.18,2.12,-.72,chrome);
 
+// مقابض الأبواب
+part(truck,.045,.08,.28,-1.01,1.55,-.05,chrome);
+part(truck,.045,.08,.28,1.01,1.55,-.05,chrome);
+
+// الأنوار الأمامية
+const headLamp=new THREE.MeshStandardMaterial({
+color:0xffffff,
+emissive:0xffffff,
+emissiveIntensity:1.2
+});
+part(truck,.48,.3,.06,-.68,1.42,-2.29,headLamp);
+part(truck,.48,.3,.06,.68,1.42,-2.29,headLamp);
+
+// الأنوار الخلفية
+const rearLamp=new THREE.MeshStandardMaterial({
+color:0xff2222,
+emissive:0xaa0000,
+emissiveIntensity:.8
+});
+part(truck,.28,.48,.07,-.82,1.55,2.61,rearLamp);
+part(truck,.28,.48,.07,.82,1.55,2.61,rearLamp);
+
+// العجلات
 const wheels=[];
 function wheel(x,z){
 const w=new THREE.Mesh(
-new THREE.CylinderGeometry(.48,.48,.32,20),dark
+new THREE.CylinderGeometry(.48,.48,.32,20),
+dark
 );
 w.rotation.z=Math.PI/2;
 w.position.set(x,.57,z);
@@ -157,7 +204,7 @@ wheels.push(w);
 
 const hub=new THREE.Mesh(
 new THREE.CylinderGeometry(.2,.2,.34,16),
-new THREE.MeshStandardMaterial({color:0x999999})
+chrome
 );
 hub.rotation.z=Math.PI/2;
 hub.position.set(x,.57,z);
@@ -171,7 +218,7 @@ wheel(1.08,1.65);
 truck.position.set(4,0,7);
 scene.add(truck);
 
-// التحكم
+// أزرار التحكم
 let dx=0,dz=0,active=false;
 let running=false,braking=false,inTruck=false;
 
@@ -180,21 +227,25 @@ const stick=document.getElementById('stick');
 const run=document.getElementById('run');
 const brake=document.getElementById('brake');
 const enter=document.getElementById('enter');
+const horn=document.getElementById('horn');
 const status=document.getElementById('status');
 const speedValue=document.getElementById('speedValue');
 
-// صوت المحرك
+// صوت المحرك والبوري
 let audioContext=null;
 let engineOsc=null;
 let engineOsc2=null;
 let engineGain=null;
 let engineFilter=null;
+let hornOsc=null;
+let hornGain=null;
 
 function startEngineAudio(){
 if(audioContext){
 if(audioContext.state==='suspended')audioContext.resume();
 return;
 }
+
 const AudioCtx=window.AudioContext||window.webkitAudioContext;
 if(!AudioCtx)return;
 
@@ -220,6 +271,18 @@ engineGain.connect(audioContext.destination);
 
 engineOsc.start();
 engineOsc2.start();
+
+// صوت البوري
+hornOsc=audioContext.createOscillator();
+hornOsc.type='square';
+hornOsc.frequency.value=420;
+
+hornGain=audioContext.createGain();
+hornGain.gain.value=0;
+
+hornOsc.connect(hornGain);
+hornGain.connect(audioContext.destination);
+hornOsc.start();
 }
 
 function updateEngineSound(){
@@ -233,10 +296,31 @@ const now=audioContext.currentTime;
 engineOsc.frequency.setTargetAtTime(rpm,now,.08);
 engineOsc2.frequency.setTargetAtTime(rpm*2,now,.08);
 
-const volume=inTruck?(0.025+Math.min(speed/15,.8)*.035+throttle*.025):0;
+const volume=inTruck?
+(0.025+Math.min(speed/15,.8)*.035+throttle*.025):0;
+
 engineGain.gain.setTargetAtTime(volume,now,.12);
-engineFilter.frequency.setTargetAtTime(250+speed*35+throttle*250,now,.1);
+engineFilter.frequency.setTargetAtTime(
+250+speed*35+throttle*250,now,.1
+);
 }
+
+// البوري
+horn.addEventListener('pointerdown',()=>{
+if(!inTruck)return;
+startEngineAudio();
+if(hornGain){
+hornGain.gain.setTargetAtTime(.035,audioContext.currentTime,.03);
+}
+});
+function stopHorn(){
+if(hornGain){
+hornGain.gain.setTargetAtTime(0,audioContext.currentTime,.04);
+}
+}
+horn.addEventListener('pointerup',stopHorn);
+horn.addEventListener('pointercancel',stopHorn);
+horn.addEventListener('pointerleave',stopHorn);
 
 // عصا التحكم
 pad.addEventListener('pointerdown',e=>{
@@ -253,7 +337,10 @@ const r=pad.getBoundingClientRect();
 let x=e.clientX-r.left-62.5;
 let y=e.clientY-r.top-62.5;
 const len=Math.hypot(x,y);
-if(len>42){x=x/len*42;y=y/len*42}
+if(len>42){
+x=x/len*42;
+y=y/len*42;
+}
 stick.style.left=(32.5+x)+'px';
 stick.style.top=(32.5+y)+'px';
 dx=x/42;
@@ -261,13 +348,16 @@ dz=y/42;
 }
 
 function reset(){
-active=false;dx=0;dz=0;
+active=false;
+dx=0;
+dz=0;
 stick.style.left='32.5px';
 stick.style.top='32.5px';
 }
 pad.addEventListener('pointerup',reset);
 pad.addEventListener('pointercancel',reset);
 
+// التسارع والفرامل
 run.addEventListener('pointerdown',()=>{
 running=true;
 startEngineAudio();
@@ -281,7 +371,7 @@ brake.addEventListener('pointerup',()=>braking=false);
 brake.addEventListener('pointercancel',()=>braking=false);
 brake.addEventListener('pointerleave',()=>braking=false);
 
-// دخول وخروج
+// دخول وخروج السيارة
 enter.addEventListener('click',()=>{
 startEngineAudio();
 
@@ -311,6 +401,7 @@ const dt=Math.min(clock.getDelta(),.04);
 
 const distance=player.position.distanceTo(truck.position);
 enter.style.display=(distance<5||inTruck)?'block':'none';
+horn.style.display=inTruck?'block':'none';
 
 if(!inTruck){
 const speed=running?8:4;
@@ -319,8 +410,9 @@ player.position.z+=dz*speed*dt;
 player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-80,80);
 
-if(Math.abs(dx)+Math.abs(dz)>.1)
+if(Math.abs(dx)+Math.abs(dz)>.1){
 player.rotation.y=Math.atan2(dx,dz);
+}
 }else{
 if(braking){
 velocity*=.90;
@@ -338,6 +430,7 @@ const forward=new THREE.Vector3(
 -Math.sin(truck.rotation.y),0,-Math.cos(truck.rotation.y)
 );
 truck.position.addScaledVector(forward,velocity*dt);
+
 truck.position.x=THREE.MathUtils.clamp(truck.position.x,-48,48);
 truck.position.z=THREE.MathUtils.clamp(truck.position.z,-85,85);
 
@@ -358,8 +451,11 @@ new THREE.Vector3(player.position.x,7,player.position.z+12);
 
 camera.position.lerp(target,.09);
 
-if(inTruck)camera.lookAt(truck.position.x,1.3,truck.position.z);
-else camera.lookAt(player.position.x,1.4,player.position.z);
+if(inTruck){
+camera.lookAt(truck.position.x,1.3,truck.position.z);
+}else{
+camera.lookAt(player.position.x,1.4,player.position.z);
+}
 
 renderer.render(scene,camera);
 }
