@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BANI FAYD - OPEN WORLD</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #101820;
+  font-family: Arial;
+}
+#info {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 100%;
+  color: white;
+  text-align: center;
+  font-size: 20px;
+  z-index: 2;
+}
+</style>
+</head>
+<body>
+<div id="info">BANI FAYD - OPEN WORLD</div>
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101820);
+scene.fog = new THREE.Fog(0x101820, 30, 150);
+
+const camera = new THREE.PerspectiveCamera(
+  65, window.innerWidth/window.innerHeight, 0.1, 500
+);
+camera.position.set(0, 12, 22);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x777788,2));
+
+const light = new THREE.DirectionalLight(0xffffff,2);
+light.position.set(20,40,10);
+scene.add(light);
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(300,300),
+  new THREE.MeshStandardMaterial({color:0xb49a70})
+);
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+
+const road = new THREE.Mesh(
+  new THREE.BoxGeometry(12,0.08,180),
+  new THREE.MeshStandardMaterial({color:0x393939})
+);
+road.position.y=0.05;
+scene.add(road);
+
+function house(x,z) {
+ const group = new THREE.Group();
+ const base = new THREE.Mesh(
+  new THREE.BoxGeometry(8,5,7),
+  new THREE.MeshStandardMaterial({color:0xd2c2a0})
+ );
+ base.position.y=2.5;
+ group.add(base);
+ const roof = new THREE.Mesh(
+  new THREE.BoxGeometry(8.5,0.5,7.5),
+  new THREE.MeshStandardMaterial({color:0x8d765e})
+ );
+ roof.position.y=5.2;
+ group.add(roof);
+ group.position.set(x,0,z);
+ scene.add(group);
+}
+for(let z=-55;z<=55;z+=22){
+ house(-17,z);
+ house(17,z);
+}
+
+const player = new THREE.Mesh(
+ new THREE.CapsuleGeometry(0.7,1.2,4,8),
+ new THREE.MeshStandardMaterial({color:0x244c87})
+);
+player.position.set(0,1.3,10);
+scene.add(player);
+
+camera.lookAt(0,0,0);
+
+function animate(){
+ requestAnimationFrame(animate);
+ camera.position.x=player.position.x;
+ camera.position.z=player.position.z+18;
+ camera.lookAt(player.position);
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
