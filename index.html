@@ -339,7 +339,7 @@ function playerHitsTruck(x,z){
 }
 
 // ===============================
-// سكان بني فايد
+// سكان بني فايد - نظام الحياة
 // ===============================
 
 const villagers=[];
@@ -388,14 +388,18 @@ function createVillager(x,z,index){
   leftLeg:legL,rightLeg:legR,
   leftArm:armL,rightArm:armR,
   x:x,z:z,
+  homeX:x,homeZ:z,
   targetX:x,targetZ:z,
-  timer:Math.random()*3,
+  timer:Math.random()*2,
   phase:Math.random()*6,
-  speed:1+Math.random()*.45
+  speed:1+Math.random()*.45,
+  mode:'wander',
+  chatPartner:null,
+  chatTimer:0
  });
 }
 
-// أماكن السكان في القرية
+// أماكن السكان: وسط القرية وقرب المسجد والمدرسة
 const villagerStarts=[
  [-5,-20],
  [8,45],
@@ -404,7 +408,17 @@ const villagerStarts=[
  [35,-15],
  [-15,-65],
  [55,55],
- [-55,35]
+ [-55,35],
+
+ // تجمع قرب المسجد
+ [104,-20],
+ [104,-24],
+ [104,-28],
+
+ // تجمع قرب المدرسة
+ [-110,30],
+ [-110,34],
+ [-110,38]
 ];
 villagerStarts.forEach((p,i)=>createVillager(p[0],p[1],i));
 
@@ -417,51 +431,207 @@ function hitsVillager(x,z,radius,ignore=null){
  return false;
 }
 
-// تحريك السكان في القرية
+// البحث عن أقرب شخص للمحادثة
+function findChatPartner(v){
+ let nearest=null;
+ let nearestDistance=2.8;
+
+ for(const other of villagers){
+  if(other===v)continue;
+  if(other.mode==='flee')continue;
+
+  const d=Math.hypot(other.x-v.x,other.z-v.z);
+  if(d<nearestDistance){
+   nearest=other;
+   nearestDistance=d;
+  }
+ }
+ return nearest;
+}
+
+// تحديد أقرب تهديد: اللاعب أو السيارة
+function getThreat(v){
+ let threat=null;
+ let best=Infinity;
+
+ if(!inTruck&&player.visible){
+  const d=Math.hypot(v.x-player.position.x,v.z-player.position.z);
+  if(d<9&&d<best){
+   best=d;
+   threat={x:player.position.x,z:player.position.z,distance:d};
+  }
+ }
+
+ const td=Math.hypot(v.x-truck.position.x,v.z-truck.position.z);
+ if(td<12&&td<best){
+  best=td;
+  threat={x:truck.position.x,z:truck.position.z,distance:td};
+ }
+
+ return threat;
+}
+
+// اختيار هدف مشي قريب من مكان الساكن
+function chooseWanderTarget(v){
+ v.mode='wander';
+ v.chatPartner=null;
+
+ const angle=Math.random()*Math.PI*2;
+ const distance=3+Math.random()*6;
+
+ v.targetX=v.homeX+Math.sin(angle)*distance;
+ v.targetZ=v.homeZ+Math.cos(angle)*distance;
+ v.timer=2+Math.random()*4;
+}
+
+// جعل الساكن يهرب من اللاعب أو السيارة
+function makeVillagerFlee(v,threat){
+ let awayX=v.x-threat.x;
+ let awayZ=v.z-threat.z;
+ let len=Math.hypot(awayX,awayZ);
+
+ if(len<.01){
+  awayX=Math.random()-.5;
+  awayZ=Math.random()-.5;
+  len=Math.hypot(awayX,awayZ);
+ }
+
+ awayX/=len;
+ awayZ/=len;
+
+ const distance=8+Math.random()*4;
+ v.targetX=v.x+awayX*distance;
+ v.targetZ=v.z+awayZ*distance;
+ v.mode='flee';
+ v.chatPartner=null;
+ v.timer=1.1;
+ v.chatTimer=0;
+}
+
+// بدء محادثة بين شخصين
+function startVillagerChat(v,other){
+ const duration=3+Math.random()*3;
+
+ v.mode='chat';
+ v.chatPartner=other;
+ v.chatTimer=duration;
+
+ other.mode='chat';
+ other.chatPartner=v;
+ other.chatTimer=duration;
+}
+
+// تحريك السكان وسلوكهم
 function updateVillagers(dt){
  for(const v of villagers){
-  v.timer-=dt;
 
-  if(v.timer<=0){
-   v.timer=2+Math.random()*4;
-   const angle=Math.random()*Math.PI*2;
-   const distance=2+Math.random()*5;
-   v.targetX=v.x+Math.sin(angle)*distance;
-   v.targetZ=v.z+Math.cos(angle)*distance;
+  const threat=getThreat(v);
+
+  // الهروب عند اقتراب اللاعب أو الهايلوكس
+  if(threat){
+   if(v.mode!=='flee'||v.timer<.25){
+    makeVillagerFlee(v,threat);
+   }
   }
 
+  // حالة المحادثة
+  if(v.mode==='chat'&&!threat){
+   v.chatTimer-=dt;
+
+   const partner=v.chatPartner;
+   if(partner){
+    const dx=partner.x-v.x;
+    const dz=partner.z-v.z;
+    v.group.rotation.y=Math.atan2(-dx,-dz);
+   }
+
+   v.leftLeg.rotation.x*=.75;
+   v.rightLeg.rotation.x*=.75;
+
+   const talk=Math.sin(performance.now()*.008+v.phase)*.12;
+   v.leftArm.rotation.x=-.25+talk;
+   v.rightArm.rotation.x=-.25-talk;
+
+   if(v.chatTimer<=0||!partner){
+    v.mode='wander';
+    v.chatPartner=null;
+    v.timer=0;
+   }
+
+   v.group.position.set(v.x,.04,v.z);
+   continue;
+  }
+
+  // تحديث وقت الحركة
+  v.timer-=dt;
+
+  // بعد الهروب يرجع يمشي بشكل طبيعي
+  if(v.mode==='flee'&&v.timer<=0){
+   chooseWanderTarget(v);
+  }
+
+  // اختيار هدف جديد أو التوقف للحديث
+  if(v.mode==='wander'&&v.timer<=0){
+
+   const partner=findChatPartner(v);
+
+   if(partner&&Math.random()<.45){
+    startVillagerChat(v,partner);
+    v.group.position.set(v.x,.04,v.z);
+    continue;
+   }
+
+   chooseWanderTarget(v);
+  }
+
+  // الحركة نحو الهدف
   const dx=v.targetX-v.x;
   const dz=v.targetZ-v.z;
   const length=Math.hypot(dx,dz);
 
-  if(length>.15){
+  if(length>.18){
    const mx=dx/length;
    const mz=dz/length;
-   const step=Math.min(v.speed*dt,length);
+   const step=Math.min(v.speed*(v.mode==='flee'?1.7:1)*dt,length);
+
    const nx=v.x+mx*step;
    const nz=v.z+mz*step;
 
-   // الشخصية تتجاهل نفسها وتتفادى بقية السكان
    if(!hitsStatic(nx,nz,.42)&&
       !hitsVillager(nx,nz,.42,v)&&
       !playerHitsTruck(nx,nz)){
+
     v.x=nx;
     v.z=nz;
+
    }else{
-    v.timer=0;
+    // إذا وجد عائق يغير اتجاهه بدل الدوران في مكانه
+    if(v.mode==='flee'){
+     v.timer=0;
+    }else{
+     chooseWanderTarget(v);
+    }
    }
 
    v.group.rotation.y=Math.atan2(-mx,-mz);
-   v.phase+=dt*7;
+
+   v.phase+=dt*8;
    v.leftLeg.rotation.x=Math.sin(v.phase)*.5;
    v.rightLeg.rotation.x=-Math.sin(v.phase)*.5;
    v.leftArm.rotation.x=-Math.sin(v.phase)*.3;
    v.rightArm.rotation.x=Math.sin(v.phase)*.3;
+
   }else{
    v.leftLeg.rotation.x*=.8;
    v.rightLeg.rotation.x*=.8;
    v.leftArm.rotation.x*=.8;
    v.rightArm.rotation.x*=.8;
+
+   if(v.mode==='flee'){
+    chooseWanderTarget(v);
+   }else{
+    v.timer=0;
+   }
   }
 
   v.group.position.set(v.x,.04,v.z);
@@ -654,7 +824,7 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
 
- // تحديث حركة سكان القرية
+ // تحديث سكان القرية
  updateVillagers(dt);
 
  const distance=player.position.distanceTo(truck.position);
