@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar">
 <head>
@@ -42,6 +43,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xc3c4b4);
 scene.fog=new THREE.Fog(0xc3c4b4,110,330);
+
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
@@ -50,7 +52,8 @@ document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x88704c,2));
 const sun=new THREE.DirectionalLight(0xffedcf,2);
-sun.position.set(40,80,30);scene.add(sun);
+sun.position.set(40,80,30);
+scene.add(sun);
 
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
 const sand=mat(0xc5a979),clay=mat(0x92734e),lightSand=mat(0xd5bd8e);
@@ -60,13 +63,15 @@ const chrome=new THREE.MeshStandardMaterial({color:0xd5d5d5,metalness:.8,roughne
 
 function box(parent,w,h,d,x,y,z,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
- o.position.set(x,y,z);parent.add(o);return o;
+ o.position.set(x,y,z);
+ parent.add(o);
+ return o;
 }
 
-// الأرضية: سطح مستوٍ
+// الأرضية
 box(scene,500,.2,500,0,-.15,0,sand);
 
-// طرق ترابية مسطحة وليست أنابيب
+// الطرق الترابية المسطحة
 function road(points,width,material){
  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])));
  const pts=curve.getPoints(140);
@@ -84,7 +89,8 @@ function road(points,width,material){
  }
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
- geo.setIndex(indices);geo.computeVertexNormals();
+ geo.setIndex(indices);
+ geo.computeVertexNormals();
  const mesh=new THREE.Mesh(geo,material);
  mesh.material.side=THREE.DoubleSide;
  scene.add(mesh);
@@ -106,9 +112,19 @@ for(let z=-125;z<130;z+=12){
  box(scene,.13,.012,3,1.1,-.003,z,tracks);
 }
 
-// عوائق المباني
+// نظام العوائق
 const obstacles=[];
-function addObstacle(x,z,r){obstacles.push({x,z,r})}
+const walls=[];
+
+function addObstacle(x,z,r){
+ obstacles.push({x,z,r});
+}
+function addWall(x1,z1,x2,z2){
+ walls.push({x1,z1,x2,z2});
+}
+function wallMesh(parent,w,h,d,x,y,z,m){
+ box(parent,w,h,d,x,y,z,m);
+}
 
 // البيوت
 function house(x,z,w=8,d=7,h=3.5,rotation=0,color=0xe4dfcf){
@@ -119,11 +135,15 @@ function house(x,z,w=8,d=7,h=3.5,rotation=0,color=0xe4dfcf){
  box(g,1.5,1.1,.12,-w*.27,h*.65,-d/2-.08,blue);
  box(g,1.5,1.1,.12,w*.27,h*.65,-d/2-.08,blue);
  const tank=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.8,12),mat(0x777b78));
- tank.position.set(w*.25,h+.6,d*.2);g.add(tank);
- g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);
- addObstacle(x,z,Math.max(w,d)*.67+1);
+ tank.position.set(w*.25,h+.6,d*.2);
+ g.add(tank);
+ g.position.set(x,0,z);
+ g.rotation.y=rotation;
+ scene.add(g);
+ addObstacle(x,z,Math.hypot(w,d)/2+.5);
  return g;
 }
+
 const homes=[
 [-25,-100,8,7,3.5],[-38,-88,10,8,4],[-12,-83,7,7,3],
 [-60,-60,9,8,4],[-43,-48,7,7,3],[-20,-37,10,8,4],
@@ -142,11 +162,14 @@ homes.forEach((p,i)=>house(p[0],p[1],p[2],p[3],p[4],(i%4)*.12,
 function yard(x,z,w,d){
  box(scene,w,.08,d,x,.02,z,lightSand);
  const h=1;
- box(scene,w,h,.2,x,.5,z-d/2,wall);
- box(scene,w,h,.2,x,.5,z+d/2,wall);
- box(scene,.2,h,d,x-w/2,.5,z,wall);
- box(scene,.2,h,d,x+w/2,.5,z,wall);
- addObstacle(x,z,Math.max(w,d)*.55);
+ wallMesh(scene,w,h,.2,x,.5,z-d/2,wall);
+ wallMesh(scene,w,h,.2,x,.5,z+d/2,wall);
+ wallMesh(scene,.2,h,d,x-w/2,.5,z,wall);
+ wallMesh(scene,.2,h,d,x+w/2,.5,z,wall);
+ addWall(x-w/2,z-d/2,x+w/2,z-d/2);
+ addWall(x-w/2,z+d/2,x+w/2,z+d/2);
+ addWall(x-w/2,z-d/2,x-w/2,z+d/2);
+ addWall(x+w/2,z-d/2,x+w/2,z+d/2);
 }
 yard(-43,-5,23,19);
 yard(48,48,22,20);
@@ -158,19 +181,22 @@ box(school,24,5,12,0,2.5,0,white);
 box(school,24.5,.3,12.5,0,5.1,0,wall);
 for(let x=-9;x<=9;x+=6)box(school,2.5,2,.15,x,2.7,-6.08,blue);
 box(school,2,2,.2,0,1,-6.1,dark);
-school.position.set(-92,0,30);scene.add(school);
+school.position.set(-92,0,30);
+scene.add(school);
 box(scene,34,.1,27,-92,.02,30,lightSand);
-addObstacle(-92,30,15);
+addObstacle(-92,30,Math.hypot(12,6)+.5);
 
 // المسجد
 const mosque=new THREE.Group();
 box(mosque,14,5,12,0,2.5,0,white);
 box(mosque,14.5,.3,12.5,0,5.1,0,wall);
 const dome=new THREE.Mesh(new THREE.SphereGeometry(3,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x9caa9d));
-dome.position.y=5.3;mosque.add(dome);
+dome.position.y=5.3;
+mosque.add(dome);
 box(mosque,1.3,13,1.3,9,6.5,0,white);
 box(mosque,2,2,.15,0,2,-6.08,blue);
-mosque.position.set(90,0,-20);scene.add(mosque);
+mosque.position.set(90,0,-20);
+scene.add(mosque);
 addObstacle(90,-20,10);
 
 // خزان المياه
@@ -180,8 +206,9 @@ box(tower,.7,8,.7,3,4,0,dark);
 box(tower,.7,8,.7,0,4,3,dark);
 box(tower,.7,8,.7,3,4,3,dark);
 box(tower,4.5,2.5,4.5,1.5,9,1.5,mat(0xaaaead));
-tower.position.set(85,0,75);scene.add(tower);
-addObstacle(86,76,4);
+tower.position.set(85,0,75);
+scene.add(tower);
+addObstacle(86,76,3.5);
 
 // ألواح شمسية
 function solar(x,z){
@@ -190,32 +217,41 @@ function solar(x,z){
   const p=box(g,4,.12,2.5,0,1+i*.1,i*2,mat(0x243d52));
   p.rotation.x=-.18;
  }
- g.position.set(x,0,z);scene.add(g);
+ g.position.set(x,0,z);
+ scene.add(g);
  addObstacle(x,z,3);
 }
-solar(-75,-85);solar(75,85);solar(65,-100);
+solar(-75,-85);
+solar(75,85);
+solar(65,-100);
 
 // الشجيرات
 for(let i=0;i<55;i++){
  const x=(Math.random()-.5)*260,z=(Math.random()-.5)*260;
  if(Math.abs(x)<45&&Math.abs(z)<100)continue;
- const shrub=new THREE.Mesh(new THREE.SphereGeometry(.7+Math.random()*.6,7,6),green);
- shrub.position.set(x,.45,z);scene.add(shrub);
+ const radius=.7+Math.random()*.6;
+ const shrub=new THREE.Mesh(new THREE.SphereGeometry(radius,7,6),green);
+ shrub.position.set(x,.45,z);
+ scene.add(shrub);
+ addObstacle(x,z,radius+.2);
 }
 
-// شخصية بشرية
+// الشخصية البشرية
 const player=new THREE.Group();
 const skin=mat(0xc99b76),shirt=mat(0x244c87),pants=mat(0x34383d);
-const torso=box(player,.75,1,.42,0,1.35,0,shirt);
-const neck=box(player,.2,.2,.2,0,1.95,0,skin);
+box(player,.75,1,.42,0,1.35,0,shirt);
+box(player,.2,.2,.2,0,1.95,0,skin);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),skin);
-head.position.y=2.2;player.add(head);
+head.position.y=2.2;
+player.add(head);
+
 const leftArm=new THREE.Group(),rightArm=new THREE.Group();
 player.add(leftArm,rightArm);
-box(leftArm,.19,.75,.2,0,-.32,0,shirt).position.y=-.32;
-box(rightArm,.19,.75,.2,0,-.32,0,shirt).position.y=-.32;
+box(leftArm,.19,.75,.2,0,-.32,0,shirt);
+box(rightArm,.19,.75,.2,0,-.32,0,shirt);
 leftArm.position.set(-.48,1.72,0);
 rightArm.position.set(.48,1.72,0);
+
 const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
 player.add(leftLeg,rightLeg);
 box(leftLeg,.27,.8,.3,0,-.4,0,pants);
@@ -225,7 +261,6 @@ box(rightLeg,.29,.15,.48,0,-.82,-.07,black);
 leftLeg.position.set(-.2,.95,0);
 rightLeg.position.set(.2,.95,0);
 
-// نقطة بداية الشخصية فوق سطح الأرض
 player.position.set(-5,.08,10);
 scene.add(player);
 
@@ -234,6 +269,7 @@ const truck=new THREE.Group();
 const paint=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.38,roughness:.18});
 const glass=mat(0x45616a);
 function part(w,h,d,x,y,z,m){return box(truck,w,h,d,x,y,z,m)}
+
 part(2.1,.45,4.8,0,.85,0,black);
 part(2.25,.25,.18,0,.65,-2.48,chrome);
 part(2.25,.25,.18,0,.65,2.48,chrome);
@@ -253,53 +289,117 @@ part(.045,.08,.28,1.01,1.55,-.05,chrome);
 const lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff});
 part(.48,.3,.06,-.68,1.42,-2.29,lamp);
 part(.48,.3,.06,.68,1.42,-2.29,lamp);
+
 const wheels=[];
 function wheel(x,z){
  const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,20),black);
- w.rotation.z=Math.PI/2;w.position.set(x,.57,z);truck.add(w);wheels.push(w);
+ w.rotation.z=Math.PI/2;
+ w.position.set(x,.57,z);
+ truck.add(w);
+ wheels.push(w);
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.34,16),chrome);
- hub.rotation.z=Math.PI/2;hub.position.set(x,.57,z);truck.add(hub);
+ hub.rotation.z=Math.PI/2;
+ hub.position.set(x,.57,z);
+ truck.add(hub);
 }
-wheel(-1.08,-1.55);wheel(1.08,-1.55);
-wheel(-1.08,1.65);wheel(1.08,1.65);
-truck.position.set(4,0,7);scene.add(truck);
+wheel(-1.08,-1.55);
+wheel(1.08,-1.55);
+wheel(-1.08,1.65);
+wheel(1.08,1.65);
+truck.position.set(4,0,7);
+scene.add(truck);
 
-// فحص الاصطدام بالشخصية
-function blocked(x,z){
- if(x < -124 || x > 124 || z < -144 || z > 144)return true;
+// حساب المسافة بين نقطة وقطعة جدار
+function distanceToWall(x,z,w){
+ const vx=w.x2-w.x1,vz=w.z2-w.z1;
+ const len=vx*vx+vz*vz;
+ let t=len?((x-w.x1)*vx+(z-w.z1)*vz)/len:0;
+ t=Math.max(0,Math.min(1,t));
+ const px=w.x1+t*vx,pz=w.z1+t*vz;
+ return Math.hypot(x-px,z-pz);
+}
+
+// فحص اصطدام جسم دائري بالعوائق
+function hitsStatic(x,z,radius){
+ if(x-radius < -124 || x+radius > 124 ||
+    z-radius < -144 || z+radius > 144)return true;
+
  for(const o of obstacles){
-  if(Math.hypot(x-o.x,z-o.z)<o.r+.45)return true;
+  if(Math.hypot(x-o.x,z-o.z)<radius+o.r)return true;
  }
- // اصطدام الهايلوكس
- const dx=x-truck.position.x,dz=z-truck.position.z;
- const c=Math.cos(truck.rotation.y),s=Math.sin(truck.rotation.y);
- const lx=dx*c-dz*s,lz=dx*s+dz*c;
- if(Math.abs(lx)<1.65&&Math.abs(lz)<2.9)return true;
+ for(const w of walls){
+  if(distanceToWall(x,z,w)<radius+.12)return true;
+ }
+ return false;
+}
+
+// اصطدام السيارة مع عوائق القرية
+function truckBlocked(x,z){
+ if(hitsStatic(x,z,2.15))return true;
+
+ if(player.visible && !inTruck){
+  if(Math.hypot(x-player.position.x,z-player.position.z)<2.4)return true;
+ }
+ return false;
+}
+
+// اصطدام الشخصية مع الهايلوكس
+function playerHitsTruck(x,z){
+ const dx=x-truck.position.x;
+ const dz=z-truck.position.z;
+ const c=Math.cos(truck.rotation.y);
+ const s=Math.sin(truck.rotation.y);
+ const lx=dx*c-dz*s;
+ const lz=dx*s+dz*c;
+ return Math.abs(lx)<1.55 && Math.abs(lz)<2.75;
+}
+
+// فحص حركة الشخصية
+function playerBlocked(x,z){
+ if(hitsStatic(x,z,.38))return true;
+ if(playerHitsTruck(x,z))return true;
  return false;
 }
 
 // التحكم
 let dx=0,dz=0,active=false,running=false,braking=false,inTruck=false,velocity=0;
-const pad=document.getElementById('pad'),stick=document.getElementById('stick');
-const run=document.getElementById('run'),brake=document.getElementById('brake');
-const enter=document.getElementById('enter'),horn=document.getElementById('horn');
-const status=document.getElementById('status'),speed=document.getElementById('speed');
-pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);moveStick(e)});
-pad.addEventListener('pointermove',e=>{if(active)moveStick(e)});
+const pad=document.getElementById('pad');
+const stick=document.getElementById('stick');
+const run=document.getElementById('run');
+const brake=document.getElementById('brake');
+const enter=document.getElementById('enter');
+const horn=document.getElementById('horn');
+const status=document.getElementById('status');
+const speed=document.getElementById('speed');
+
+pad.addEventListener('pointerdown',e=>{
+ active=true;
+ pad.setPointerCapture(e.pointerId);
+ moveStick(e);
+});
+pad.addEventListener('pointermove',e=>{
+ if(active)moveStick(e);
+});
 function moveStick(e){
  const r=pad.getBoundingClientRect();
  let x=e.clientX-r.left-62.5,y=e.clientY-r.top-62.5;
  const len=Math.hypot(x,y);
  if(len>42){x=x/len*42;y=y/len*42}
- stick.style.left=(32.5+x)+'px';stick.style.top=(32.5+y)+'px';
- dx=x/42;dz=y/42;
+ stick.style.left=(32.5+x)+'px';
+ stick.style.top=(32.5+y)+'px';
+ dx=x/42;
+ dz=y/42;
 }
 function reset(){
- active=false;dx=0;dz=0;
- stick.style.left='32.5px';stick.style.top='32.5px';
+ active=false;
+ dx=0;
+ dz=0;
+ stick.style.left='32.5px';
+ stick.style.top='32.5px';
 }
 pad.addEventListener('pointerup',reset);
 pad.addEventListener('pointercancel',reset);
+
 run.addEventListener('pointerdown',()=>running=true);
 run.addEventListener('pointerup',()=>running=false);
 run.addEventListener('pointercancel',()=>running=false);
@@ -307,24 +407,56 @@ brake.addEventListener('pointerdown',()=>braking=true);
 brake.addEventListener('pointerup',()=>braking=false);
 brake.addEventListener('pointercancel',()=>braking=false);
 
-// الكاميرا الحرة
+// كاميرا الشخصية والسيارة
 let cameraYaw=0,cameraPitch=.25,dragging=false,lastX=0,lastY=0;
+
+// زاوية مستقلة للكاميرا حول السيارة
+let truckCameraYaw=0;
+let truckFrontView=false;
+
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.clientX>innerWidth*.38){
-  dragging=true;lastX=e.clientX;lastY=e.clientY;
+  dragging=true;
+  lastX=e.clientX;
+  lastY=e.clientY;
   renderer.domElement.setPointerCapture(e.pointerId);
  }
 });
+
 renderer.domElement.addEventListener('pointermove',e=>{
  if(!dragging)return;
- cameraYaw-=(e.clientX-lastX)*.008;
- cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastY)*.004,-.15,.8);
- lastX=e.clientX;lastY=e.clientY;
+
+ const moveX=e.clientX-lastX;
+ const moveY=e.clientY-lastY;
+
+ if(inTruck){
+  // تحريك كاميرا السيارة حول الهايلوكس
+  truckCameraYaw-=moveX*.008;
+ }else{
+  // تحريك كاميرا الشخصية
+  cameraYaw-=moveX*.008;
+ }
+
+ // نفس التحكم الرأسي في الحالتين
+ cameraPitch=THREE.MathUtils.clamp(
+  cameraPitch+moveY*.004,-.15,.8
+ );
+
+ lastX=e.clientX;
+ lastY=e.clientY;
 });
+
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);
 renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+
+// زر تغيير اتجاه الكاميرا
 document.getElementById('back').addEventListener('click',()=>{
- cameraYaw=player.rotation.y+Math.PI;
+ if(inTruck){
+  truckFrontView=!truckFrontView;
+  truckCameraYaw=truckFrontView?Math.PI:0;
+ }else{
+  cameraYaw=player.rotation.y+Math.PI;
+ }
 });
 
 // الصوت
@@ -333,18 +465,31 @@ function startAudio(){
  if(audio){audio.resume();return}
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)return;
- audio=new AC();osc=audio.createOscillator();
+ audio=new AC();
+ osc=audio.createOscillator();
  const filter=audio.createBiquadFilter();
- filter.type='lowpass';filter.frequency.value=400;
- gain=audio.createGain();gain.gain.value=0;
- osc.type='sawtooth';osc.connect(filter);filter.connect(gain);
- gain.connect(audio.destination);osc.start();
- hornOsc=audio.createOscillator();hornGain=audio.createGain();
- hornOsc.frequency.value=420;hornGain.gain.value=0;
- hornOsc.connect(hornGain);hornGain.connect(audio.destination);hornOsc.start();
+ filter.type='lowpass';
+ filter.frequency.value=400;
+ gain=audio.createGain();
+ gain.gain.value=0;
+ osc.type='sawtooth';
+ osc.connect(filter);
+ filter.connect(gain);
+ gain.connect(audio.destination);
+ osc.start();
+ hornOsc=audio.createOscillator();
+ hornGain=audio.createGain();
+ hornOsc.frequency.value=420;
+ hornGain.gain.value=0;
+ hornOsc.connect(hornGain);
+ hornGain.connect(audio.destination);
+ hornOsc.start();
 }
 horn.addEventListener('pointerdown',()=>{
- if(inTruck){startAudio();hornGain.gain.setTargetAtTime(.04,audio.currentTime,.03)}
+ if(inTruck){
+  startAudio();
+  hornGain.gain.setTargetAtTime(.04,audio.currentTime,.03);
+ }
 });
 horn.addEventListener('pointerup',()=>{
  if(hornGain)hornGain.gain.setTargetAtTime(0,audio.currentTime,.04);
@@ -354,18 +499,22 @@ horn.addEventListener('pointerup',()=>{
 enter.addEventListener('click',()=>{
  startAudio();
  if(!inTruck){
-  inTruck=true;player.visible=false;
+  inTruck=true;
+  player.visible=false;
+  truckCameraYaw=0;
+  truckFrontView=false;
   status.textContent='DRIVING - HILUX';
   enter.textContent='خروج من السيارة';
  }else{
   const side=new THREE.Vector3(2.8,0,0).applyAxisAngle(
    new THREE.Vector3(0,1,0),truck.rotation.y);
   const nx=truck.position.x+side.x,nz=truck.position.z+side.z;
-  if(blocked(nx,nz)){
+  if(playerBlocked(nx,nz)){
    status.textContent='لا توجد مساحة للخروج هنا';
    return;
   }
-  inTruck=false;player.visible=true;
+  inTruck=false;
+  player.visible=true;
   player.position.set(nx,.08,nz);
   status.textContent='BANI FAYD';
   enter.textContent='دخول السيارة';
@@ -375,73 +524,134 @@ enter.addEventListener('click',()=>{
 // تشغيل اللعبة
 const clock=new THREE.Clock();
 let walkTime=0;
+
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
  const distance=player.position.distanceTo(truck.position);
+
  enter.style.display=(distance<5||inTruck)?'block':'none';
  horn.style.display=inTruck?'block':'none';
- document.getElementById('back').style.display=inTruck?'none':'block';
+ document.getElementById('back').style.display='block';
 
  if(!inTruck){
-  const oldX=player.position.x,oldZ=player.position.z;
-  const forwardX=-Math.sin(player.rotation.y);
-  const forwardZ=-Math.cos(player.rotation.y);
-  const rightX=Math.cos(player.rotation.y);
-  const rightZ=-Math.sin(player.rotation.y);
-  let mx=(rightX*dx-forwardX*dz);
-  let mz=(rightZ*dx-forwardZ*dz);
+  const oldX=player.position.x;
+  const oldZ=player.position.z;
+
+  // حركة مستقلة عن دوران الشخصية
+  const forwardX=-Math.sin(cameraYaw);
+  const forwardZ=-Math.cos(cameraYaw);
+  const rightX=Math.cos(cameraYaw);
+  const rightZ=-Math.sin(cameraYaw);
+
+  let mx=rightX*dx-forwardX*dz;
+  let mz=rightZ*dx-forwardZ*dz;
   const length=Math.hypot(mx,mz);
+
   if(length>.08){
-   mx/=Math.max(length,1);mz/=Math.max(length,1);
-   const angle=Math.atan2(-mx,-mz);
-   player.rotation.y=angle;
+   mx/=length;
+   mz/=length;
+
+   player.rotation.y=Math.atan2(-mx,-mz);
+
    const step=(running?7:3.8)*dt;
-   const nx=oldX+mx*step,nz=oldZ+mz*step;
-   // فحص المحورين للسماح بالانزلاق بمحاذاة الجدار
-   if(!blocked(nx,oldZ))player.position.x=nx;
-   if(!blocked(player.position.x,nz))player.position.z=nz;
+   const nx=oldX+mx*step;
+   const nz=oldZ+mz*step;
+
+   if(!playerBlocked(nx,oldZ))player.position.x=nx;
+   if(!playerBlocked(player.position.x,nz))player.position.z=nz;
+
    walkTime+=dt*10;
    leftLeg.rotation.x=Math.sin(walkTime)*.55;
    rightLeg.rotation.x=-Math.sin(walkTime)*.55;
    leftArm.rotation.x=-Math.sin(walkTime)*.4;
    rightArm.rotation.x=Math.sin(walkTime)*.4;
   }else{
-   leftLeg.rotation.x*=.8;rightLeg.rotation.x*=.8;
-   leftArm.rotation.x*=.8;rightArm.rotation.x*=.8;
+   leftLeg.rotation.x*=.8;
+   rightLeg.rotation.x*=.8;
+   leftArm.rotation.x*=.8;
+   rightArm.rotation.x*=.8;
   }
-  // تثبيت القدمين فوق الأرض دائمًا
+
   player.position.y=.08;
+
  }else{
-  if(braking)velocity*=.90;
+  // قيادة السيارة
+  if(braking)velocity*=.88;
   else if(running||dz<-.1)velocity=Math.min(velocity+5*dt,15);
   else if(dz>.1)velocity=Math.max(velocity-7*dt,-4);
   else velocity*=.985;
-  truck.rotation.y-=dx*velocity*.045*dt;
-  const forward=new THREE.Vector3(-Math.sin(truck.rotation.y),0,-Math.cos(truck.rotation.y));
-  const old=truck.position.clone();
-  truck.position.addScaledVector(forward,velocity*dt);
-  truck.position.x=THREE.MathUtils.clamp(truck.position.x,-125,125);
-  truck.position.z=THREE.MathUtils.clamp(truck.position.z,-145,145);
+
+  // التوجيه
+  const steering=dx*velocity*.045*dt;
+  const oldRotation=truck.rotation.y;
+  truck.rotation.y-=steering;
+
+  const forward=new THREE.Vector3(
+   -Math.sin(truck.rotation.y),0,-Math.cos(truck.rotation.y)
+  );
+
+  const oldX=truck.position.x;
+  const oldZ=truck.position.z;
+  const nextX=oldX+forward.x*velocity*dt;
+  const nextZ=oldZ+forward.z*velocity*dt;
+
+  let moved=false;
+
+  if(!truckBlocked(nextX,nextZ)){
+   truck.position.x=nextX;
+   truck.position.z=nextZ;
+   moved=true;
+  }else{
+   if(!truckBlocked(nextX,oldZ)){
+    truck.position.x=nextX;
+    moved=true;
+   }
+   if(!truckBlocked(truck.position.x,nextZ)){
+    truck.position.z=nextZ;
+    moved=true;
+   }
+
+   if(!moved){
+    velocity=0;
+    truck.rotation.y=oldRotation;
+   }
+  }
+
   wheels.forEach(w=>w.rotation.x+=velocity*dt*2);
   speed.textContent=Math.round(Math.abs(velocity)*8);
  }
+
  if(audio){
   osc.frequency.setTargetAtTime(65+Math.abs(velocity)*8+(running?35:0),audio.currentTime,.08);
   gain.gain.setTargetAtTime(inTruck?.045:0,audio.currentTime,.1);
  }
 
+ // الكاميرا
  const targetObject=inTruck?truck:player;
- const yaw=inTruck?truck.rotation.y:cameraYaw;
+
+ // زاوية السيارة تجمع اتجاهها مع دوران الكاميرا الحر
+ const yaw=inTruck
+  ?truck.rotation.y+truckCameraYaw
+  :cameraYaw;
+
  const distanceCam=inTruck?11:8;
  const heightCam=inTruck?5:3.5;
+
  const target=new THREE.Vector3(
   targetObject.position.x+Math.sin(yaw)*distanceCam,
   targetObject.position.y+heightCam+cameraPitch*5,
   targetObject.position.z+Math.cos(yaw)*distanceCam
  );
+
  camera.position.lerp(target,.12);
- camera.lookAt(targetObject.position.x,targetObject.position.y+1.2,targetObject.position.z);
+
+ camera.lookAt(
+  targetObject.position.x,
+  targetObject.position.y+1.2,
+  targetObject.position.z
+ );
+
  renderer.render(scene,camera);
 }
 animate();
