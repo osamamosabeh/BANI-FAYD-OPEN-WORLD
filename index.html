@@ -1,50 +1,51 @@
 
-
 <!DOCTYPE html>
 <html lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>BANI FAYD OPEN WORLD</title>
+<title>BANI FAYD - OPEN WORLD</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#c5b18d;font-family:Arial;touch-action:none}
+body{margin:0;overflow:hidden;background:#c7b58f;font-family:Arial;touch-action:none}
 canvas{display:block}
-#title,#status{position:absolute;width:100%;text-align:center;color:white;text-shadow:1px 2px 5px black;pointer-events:none}
-#title{top:8px;font-weight:bold;font-size:14px}
-#status{top:30px;font-size:12px}
-#dashboard{position:absolute;top:55px;right:10px;background:#111c;color:white;padding:7px 12px;border-radius:12px;text-align:center}
-#speed{font-size:25px;font-weight:bold}
-#pad{position:absolute;bottom:18px;left:16px;width:112px;height:112px;border:2px solid #ffffff99;background:#ffffff30;border-radius:50%;touch-action:none}
-#stick{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:#ffffffbb}
-button{color:white;font-weight:bold;border:2px solid white;touch-action:none}
-#run{position:absolute;right:18px;bottom:20px;width:68px;height:68px;border-radius:50%;background:#b83b2e}
-#brake{position:absolute;right:94px;bottom:22px;width:58px;height:58px;border-radius:50%;background:#444}
-#enter{position:absolute;right:18px;bottom:100px;padding:11px;border-radius:13px;background:#287c47;display:none}
-#horn{position:absolute;right:100px;bottom:100px;padding:10px;border-radius:12px;background:#24618c;display:none}
-#back{position:absolute;top:105px;left:12px;padding:9px 13px;border-radius:12px;background:#66509a}
-#hint{position:absolute;bottom:140px;left:12px;color:white;text-shadow:1px 1px 3px black;font-size:11px;pointer-events:none}
-#minimap{position:absolute;top:8px;left:8px;width:125px;height:125px;border:3px solid #e9dfc9;border-radius:12px;background:#c5a979;pointer-events:none;z-index:5}
+button{color:white;font-weight:bold;border:2px solid #fff;touch-action:none;z-index:20}
+#title,#status{position:absolute;width:100%;text-align:center;color:white;text-shadow:1px 2px 5px black;pointer-events:none;z-index:10}
+#title{top:10px;font-weight:bold}
+#status{top:38px;font-size:13px}
+#dashboard{position:absolute;top:12px;right:12px;background:#111c;color:white;padding:8px 14px;border-radius:12px;text-align:center;z-index:15}
+#speed{font-size:27px;font-weight:bold}
+#pad{position:absolute;bottom:22px;left:20px;width:120px;height:120px;border:2px solid #ffffffaa;background:#ffffff30;border-radius:50%;touch-action:none;z-index:20}
+#stick{position:absolute;left:32px;top:32px;width:52px;height:52px;border-radius:50%;background:#ffffffbb;pointer-events:none}
+#run{position:absolute;right:20px;bottom:25px;width:75px;height:75px;border-radius:50%;background:#b83b2e}
+#brake{position:absolute;right:105px;bottom:30px;width:65px;height:65px;border-radius:50%;background:#444}
+#enter{position:absolute;right:20px;bottom:115px;padding:12px;border-radius:12px;background:#287c47;display:none}
+#horn{position:absolute;right:105px;bottom:115px;padding:12px;border-radius:12px;background:#24618c;display:none}
+#back{position:absolute;top:120px;left:12px;padding:9px 14px;border-radius:12px;background:#66509a}
+#hint{position:absolute;bottom:155px;left:15px;color:white;text-shadow:1px 1px 3px black;font-size:12px;pointer-events:none;z-index:10}
+#minimap{position:absolute;top:10px;left:10px;width:125px;height:125px;border:3px solid #eee;border-radius:12px;background:#c5a979;z-index:15;pointer-events:none}
 #rotateScreen{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:#171714;color:white;text-align:center}
-#rotateScreen .phone{font-size:60px}
-#rotateScreen button{background:#287c47;padding:12px;border-radius:12px}
+#rotateScreen button{background:#287c47;padding:12px 20px;border-radius:12px}
 @media(orientation:landscape){
- #title{top:4px}#status{top:23px}
- #dashboard{top:5px}
+ #title{top:5px;font-size:14px}
+ #status{top:25px;font-size:11px}
+ #dashboard{top:8px;padding:5px 10px}
+ #speed{font-size:22px}
  #minimap{width:105px;height:105px}
- #pad{width:100px;height:100px;bottom:10px}
- #stick{left:25px;top:25px}
- #run{width:62px;height:62px;bottom:10px}
- #brake{bottom:12px}
- #enter,#horn{bottom:82px}
- #hint{bottom:115px}
+ #pad{width:105px;height:105px;bottom:12px}
+ #stick{left:27px;top:27px;width:47px;height:47px}
+ #run{width:65px;height:65px;bottom:12px}
+ #brake{width:56px;height:56px;bottom:16px;right:92px}
+ #enter{bottom:85px}
+ #horn{bottom:85px}
+ #hint{bottom:120px}
 }
 </style>
 </head>
 <body>
 
 <div id="rotateScreen">
- <div class="phone">📱</div>
+ <div style="font-size:60px">📱</div>
  <h2>لف الجوال بالعرض</h2>
  <p>اللعبة مصممة للشاشة الأفقية</p>
  <button id="rotateButton">حاول تدوير الشاشة</button>
@@ -53,6 +54,7 @@ button{color:white;font-weight:bold;border:2px solid white;touch-action:none}
 <div id="title">BANI FAYD - OPEN WORLD</div>
 <div id="status">قرية بني فايد</div>
 <div id="dashboard"><div id="speed">0</div>KM/H</div>
+<canvas id="minimap" width="250" height="250"></canvas>
 <div id="pad"><div id="stick"></div></div>
 <button id="run">RUN</button>
 <button id="brake">BRAKE</button>
@@ -60,52 +62,53 @@ button{color:white;font-weight:bold;border:2px solid white;touch-action:none}
 <button id="horn">بوري</button>
 <button id="back">خلف</button>
 <div id="hint">اسحب يمين الشاشة لتحريك الكاميرا</div>
-<canvas id="minimap" width="250" height="250"></canvas>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 /* إعداد الشاشة */
 const rotateScreen=document.getElementById('rotateScreen');
-function checkOrientation(){
+function orientation(){
  rotateScreen.style.display=innerHeight>innerWidth?'flex':'none';
 }
-checkOrientation();
-window.addEventListener('resize',checkOrientation);
-window.addEventListener('orientationchange',checkOrientation);
+orientation();
+addEventListener('resize',orientation);
 document.getElementById('rotateButton').onclick=async()=>{
  try{await screen.orientation.lock('landscape')}catch(e){}
- checkOrientation();
+ orientation();
 };
 
 /* العالم */
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xc3c5b5);
-scene.fog=new THREE.Fog(0xc3c5b5,180,650);
+scene.background=new THREE.Color(0xc9c2aa);
+scene.fog=new THREE.Fog(0xc9c2aa,150,390);
 
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
+renderer.domElement.style.position='fixed';
+renderer.domElement.style.inset='0';
+renderer.domElement.style.zIndex='1';
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x88704c,2));
-const sun=new THREE.DirectionalLight(0xffedcf,2);
-sun.position.set(100,150,70);
+scene.add(new THREE.HemisphereLight(0xffffff,0x806747,2.1));
+const sun=new THREE.DirectionalLight(0xffe7bd,2.2);
+sun.position.set(-60,100,40);
 scene.add(sun);
 
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
-const sand=mat(0xc5a979);
-const roadMat=mat(0x92734e);
-const roadLight=mat(0xb99a6b);
-const wallMat=mat(0xc9b997);
-const white=mat(0xe4dfcf);
-const dark=mat(0x403b32);
-const green=mat(0x65704b);
-const black=mat(0x202020);
-const blue=mat(0x527481);
-const farmMat=mat(0x9b9866);
-const plantsMat=mat(0x69734b);
+const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
+const ground=material(0xc5ad7e);
+const dirt=material(0x9d7950);
+const paleDirt=material(0xd0b78b);
+const wallMat=material(0xc9b99a);
+const white=material(0xe5dfd0);
+const windowMat=material(0x536d78);
+const dark=material(0x38342d);
+const green=material(0x69734c);
+const dryGreen=material(0x8b8959);
+const roofMat=material(0xb5a17e);
 
 function box(parent,w,h,d,x,y,z,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
@@ -114,372 +117,271 @@ function box(parent,w,h,d,x,y,z,m){
  return o;
 }
 
-/* الأرض */
-box(scene,650,.5,650,0,-.3,0,sand);
+box(scene,600,.3,600,0,-.2,0,ground);
 
-/* مسارات القرية */
-function road(points,width,material=roadMat){
- const curve=new THREE.CatmullRomCurve3(
-  points.map(p=>new THREE.Vector3(p[0],.015,p[1]))
- );
- const pts=curve.getPoints(100),vertices=[],indices=[];
+/* تفاصيل الأرض */
+let seed=421;
+function rand(){
+ seed=(seed*1664525+1013904223)>>>0;
+ return seed/4294967296;
+}
+
+/* طرق ترابية متعرجة */
+const roads=[
+ [[-115,-5],[-85,-12],[-58,-8],[-32,-4],[-8,0],[20,4],[47,9],[75,14],[110,20]],
+ [[-50,-100],[-42,-72],[-30,-48],[-20,-24],[-8,0],[5,25],[16,50],[30,75],[45,105]],
+ [[-95,-55],[-72,-43],[-53,-32],[-35,-18]],
+ [[-35,-18],[-55,0],[-76,16],[-100,32]],
+ [[-15,5],[5,-15],[28,-32],[55,-48],[80,-62]],
+ [[5,25],[28,40],[52,54],[75,70],[100,85]],
+ [[-25,45],[-48,62],[-70,80],[-92,100]],
+ [[38,-5],[57,-15],[80,-25],[105,-35]],
+ [[-65,5],[-45,20],[-25,35],[-8,52]]
+];
+
+function makeRoad(points,width,mat){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])));
+ const pts=curve.getPoints(120),v=[],ind=[];
  for(let i=0;i<pts.length;i++){
   const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
-  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1;
-  const nx=-dz/len,nz=dx/len;
-  vertices.push(pts[i].x+nx*width/2,.015,pts[i].z+nz*width/2);
-  vertices.push(pts[i].x-nx*width/2,.015,pts[i].z-nz*width/2);
-  if(i<pts.length-1){
-   const k=i*2;
-   indices.push(k,k+1,k+2,k+1,k+3,k+2);
-  }
+  const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1;
+  const nx=-dz/l,nz=dx/l;
+  v.push(pts[i].x+nx*width/2,.012,pts[i].z+nz*width/2);
+  v.push(pts[i].x-nx*width/2,.012,pts[i].z-nz*width/2);
+  if(i<pts.length-1){let k=i*2;ind.push(k,k+1,k+2,k+1,k+3,k+2)}
  }
  const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
- geo.setIndex(indices);
- geo.computeVertexNormals();
- const mesh=new THREE.Mesh(geo,material);
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+ geo.setIndex(ind);geo.computeVertexNormals();
+ const mesh=new THREE.Mesh(geo,mat);
  mesh.material.side=THREE.DoubleSide;
  scene.add(mesh);
 }
+roads.forEach((r,i)=>makeRoad(r,i<2?5.5:3.5,i%2?dirt:paleDirt));
 
-/* الطريق الرئيسي الممتد عبر القرية */
-road([[-270,5],[-190,1],[-120,-4],[-55,-1],[10,3],[90,0],[170,-3],[270,4]],10,roadMat);
+/* آثار عجلات على الطريق الرئيسي */
+for(let z=-95;z<105;z+=8){
+ box(scene,.10,.018,2.2,-1.1,.025,z,dirt);
+ box(scene,.10,.018,2.2,1.1,.025,z,dirt);
+}
 
-/* طرق فرعية */
-road([[-185,0],[-175,-35],[-150,-65],[-125,-85]],5,roadLight);
-road([[-105,-3],[-95,-40],[-65,-65],[-45,-85]],5,roadMat);
-road([[-20,3],[-10,40],[15,65],[45,85]],5,roadLight);
-road([[85,0],[95,35],[125,55],[150,75]],5,roadMat);
-road([[180,-3],[185,-40],[210,-65],[240,-75]],5,roadLight);
-road([[-160,0],[-145,35],[-120,60]],4,roadLight);
-road([[-55,-1],[-40,35],[-20,55]],4,roadMat);
-road([[45,1],[55,-35],[85,-55]],4,roadLight);
-road([[135,-2],[145,28],[170,48]],4,roadMat);
-
-/* حدود التصادم */
+/* التصادم */
 const obstacles=[];
-const walls=[];
-function addObstacle(x,z,r){obstacles.push({x,z,r})}
-function addWall(x1,z1,x2,z2){walls.push({x1,z1,x2,z2})}
+function obstacle(x,z,r){obstacles.push({x,z,r})}
 
-/* المنازل */
-function house(x,z,w=9,d=8,h=3.6,rot=0,color=0xe4dfcf){
+/* البيوت: تجمعات متقاربة مستوحاة من الصورة الجوية */
+function house(x,z,w,d,h,rot=0,color=0xe0d6c2){
  const g=new THREE.Group();
- const paint=mat(color);
+ const paint=material(color);
  box(g,w,h,d,0,h/2,0,paint);
- box(g,w+.35,.22,d+.35,0,h+.1,0,wallMat);
+ box(g,w+.35,.18,d+.35,0,h+.08,0,roofMat);
 
- /* الباب والنوافذ */
- box(g,1.15,2,.12,0,1,-d/2-.07,dark);
- box(g,1.4,1.05,.12,-w*.27,h*.65,-d/2-.08,blue);
- box(g,1.4,1.05,.12,w*.27,h*.65,-d/2-.08,blue);
+ /* باب */
+ box(g,1.05,2,.10,0,1,-d/2-.06,dark);
 
- /* خزان صغير فوق السطح */
- const tank=new THREE.Mesh(
-  new THREE.CylinderGeometry(.55,.55,.7,12),
-  mat(0x777b78)
- );
- tank.position.set(w*.25,h+.48,d*.2);
+ /* نوافذ */
+ box(g,1.25,1,.08,-w*.27,h*.66,-d/2-.07,windowMat);
+ box(g,1.25,1,.08,w*.27,h*.66,-d/2-.07,windowMat);
+
+ /* خزان ماء فوق السطح */
+ const tank=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.75,12),material(0x777d79));
+ tank.position.set(w*.27,h+.52,d*.18);
  g.add(tank);
 
  g.position.set(x,0,z);
  g.rotation.y=rot;
  scene.add(g);
- addObstacle(x,z,Math.hypot(w,d)/2+.6);
+ obstacle(x,z,Math.max(w,d)*.57);
  return g;
 }
 
-/* مخطط تقريبي للتجمع السكني الظاهر في الصورة:
-   بيوت متقاربة في الوسط وبيوت متفرقة على الأطراف */
+/* بيوت التجمع الأوسط */
 const homes=[
- [-230,-20,9,8],[-210,-35,10,8],[-190,-18,8,7],
- [-175,-48,9,8],[-150,-27,10,8],[-130,-50,8,7],
- [-110,-18,9,8],[-90,-42,10,8],[-70,-15,8,7],
- [-50,-38,9,8],[-30,-17,10,8],[-10,-43,8,7],
- [15,-18,9,8],[35,-42,10,8],[55,-15,8,7],
- [75,-38,9,8],[95,-16,10,8],[115,-42,8,7],
- [140,-18,9,8],[165,-40,10,8],[190,-15,8,7],
- [215,-35,9,8],[240,-14,10,8],
-
- [-205,30,8,7],[-180,52,10,8],[-150,28,9,8],
- [-125,55,8,7],[-100,30,10,8],[-75,54,9,8],
- [-45,32,8,7],[-20,57,10,8],[10,32,9,8],
- [35,58,8,7],[65,30,10,8],[90,55,9,8],
- [120,32,8,7],[150,58,10,8],[180,30,9,8],
- [210,55,8,7],[240,30,10,8],
-
- [-160,90,8,7],[-105,100,9,8],[-50,95,8,7],
- [15,105,9,8],[80,95,8,7],[145,100,9,8],
- [210,95,8,7]
+ [-24,-27,7,6,3.1],[-13,-30,8,6,3.2],[-2,-27,7,6,3],
+ [12,-26,8,7,3.3],[24,-22,7,6,3],
+ [-35,-14,8,7,3.4],[-22,-13,7,6,3],[-8,-12,8,7,3.3],
+ [7,-10,7,6,3],[21,-8,9,7,3.5],[35,-7,7,6,3],
+ [-39,0,7,6,3],[-26,2,9,7,3.5],[-11,3,7,6,3],
+ [5,4,8,7,3.4],[20,5,7,6,3],[34,7,8,7,3.2],
+ [-34,15,8,7,3.3],[-19,17,7,6,3],[-5,18,9,7,3.5],
+ [12,19,7,6,3],[27,21,8,7,3.2],
+ [-24,30,7,6,3],[-9,32,8,7,3.4],[7,33,7,6,3],
+ [23,35,9,7,3.5]
 ];
+homes.forEach((p,i)=>house(p[0],p[1],p[2],p[3],p[4],(i%5)*.09,
+ i%4===0?0xcfc0a4:i%4===1?0xe4dccb:i%4===2?0xd6c6a8:0xbfb091));
 
-homes.forEach((p,i)=>{
- house(p[0],p[1],p[2],p[3],3.2+(i%3)*.3,
- (i%5)*.09,
- i%3===0?0xd9c9a9:i%3===1?0xe4dfcf:0xcab997);
-});
+/* بيوت أطراف القرية */
+const outerHomes=[
+ [-75,-45],[-61,-56],[-88,-20],[-72,35],[-57,52],
+ [-42,68],[48,-48],[63,-34],[79,-15],[64,42],
+ [82,60],[99,78],[-95,80],[-77,95],[53,91]
+];
+outerHomes.forEach((p,i)=>house(p[0],p[1],7,6,3,(i%3)*.1,0xd6c7aa));
 
-/* أحواش حول بعض البيوت */
+/* أحواش وأسوار حول البيوت */
 function yard(x,z,w,d){
- box(scene,w,.06,d,x,.02,z,roadLight);
- const h=1;
- box(scene,w,h,.2,x,.5,z-d/2,wallMat);
- box(scene,w,h,.2,x,.5,z+d/2,wallMat);
- box(scene,.2,h,d,x-w/2,.5,z,wallMat);
- box(scene,.2,h,d,x+w/2,.5,z,wallMat);
- addWall(x-w/2,z-d/2,x+w/2,z-d/2);
- addWall(x-w/2,z+d/2,x+w/2,z+d/2);
- addWall(x-w/2,z-d/2,x-w/2,z+d/2);
- addWall(x+w/2,z-d/2,x+w/2,z+d/2);
+ const h=.85;
+ box(scene,w,.05,d,x,.04,z,paleDirt);
+ box(scene,w,h,.18,x,.42,z-d/2,wallMat);
+ box(scene,w,h,.18,x,.42,z+d/2,wallMat);
+ box(scene,.18,h,d,x-w/2,.42,z,wallMat);
+ box(scene,.18,h,d,x+w/2,.42,z,wallMat);
+ obstacle(x,z,Math.hypot(w,d)*.48);
 }
-yard(-180,-5,24,20);
-yard(-75,15,22,18);
-yard(35,-2,23,20);
-yard(145,10,24,19);
+yard(-23,-18,27,18);
+yard(19,13,25,19);
+yard(-65,45,20,17);
+yard(62,54,23,18);
+yard(-68,-47,19,16);
 
-/* القطعة الزراعية:
-   مساحة مفتوحة منفصلة عن المنازل */
-const farm=new THREE.Group();
-box(farm,100,.12,75,0,.04,0,farmMat);
-
-/* حدود القطعة */
-const farmWall=mat(0x82734f);
-box(farm,100,.65,.35,0,.32,-37.5,farmWall);
-box(farm,100,.65,.35,0,.32,37.5,farmWall);
-box(farm,.35,.65,75,-50,.32,0,farmWall);
-box(farm,.35,.65,75,50,.32,0,farmWall);
-
-/* خطوط الزراعة */
-for(let z=-29;z<=29;z+=7){
- const row=box(farm,85,.12,.65,0,.18,z,plantsMat);
+/* فتحات أبواب في بعض الأحواش */
+function lowWall(x,z,w,d){
+ box(scene,w,.7,.15,x,.35,z,wallMat);
 }
-/* نباتات متفرقة */
-for(let i=0;i<75;i++){
- const x=-43+Math.random()*86;
- const z=-31+Math.random()*62;
- const plant=new THREE.Mesh(
-  new THREE.SphereGeometry(.55+Math.random()*.3,7,6),
-  plantsMat
- );
- plant.position.set(x,.65,z);
- farm.add(plant);
+lowWall(-23,-9,5,.2);
+lowWall(19,23,4,.2);
+
+/* مزرعة وأرض زراعية */
+const fieldMat=material(0xb0a071);
+box(scene,105,.04,65,-125,.01,85,fieldMat);
+for(let i=0;i<17;i++){
+ const z=56+i*3.2;
+ box(scene,100,.025,.12,-125,.045,z,material(0x8b8157));
 }
-farm.position.set(-70,0,205);
-scene.add(farm);
+for(let i=0;i<55;i++){
+ const x=-174+rand()*95,z=55+rand()*60;
+ const plant=new THREE.Group();
+ box(plant,.12,.65,.12,0,.32,0,dryGreen);
+ for(let a=0;a<3;a++){
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.28,6,5),green);
+  leaf.position.set((rand()-.5)*.5,.55,(rand()-.5)*.5);
+  plant.add(leaf);
+ }
+ plant.position.set(x,0,z);scene.add(plant);
+ obstacle(x,z,.35);
+}
 
-/* منع مرور السيارة والشخصية داخل القطعة الزراعية */
-obstacles.push({x:-70,z:205,r:48});
-
-/* شجيرات متناثرة خارج التجمع */
+/* أشجار ونباتات صحراوية */
 for(let i=0;i<100;i++){
- const x=(Math.random()-.5)*560;
- const z=(Math.random()-.5)*500;
- if(Math.abs(z)<120&&Math.abs(x)<260)continue;
- const r=.5+Math.random()*.8;
- const shrub=new THREE.Mesh(new THREE.SphereGeometry(r,7,6),green);
- shrub.position.set(x,.4,z);
+ const x=(rand()-.5)*280,z=(rand()-.5)*250;
+ if(Math.abs(x)<95&&Math.abs(z)<90)continue;
+ const r=.3+rand()*.7;
+ const shrub=new THREE.Mesh(new THREE.SphereGeometry(r,7,6),rand()>.5?green:dryGreen);
+ shrub.position.set(x,r*.7,z);
  scene.add(shrub);
- addObstacle(x,z,r+.2);
+ obstacle(x,z,r+.2);
 }
 
-/* الشخصية */
+/* مرافق بسيطة */
+function waterTank(x,z){
+ const g=new THREE.Group();
+ box(g,1.2,5,1.2,0,2.5,0,dark);
+ box(g,1.2,5,1.2,3,2.5,0,dark);
+ box(g,1.2,5,1.2,0,2.5,3,dark);
+ box(g,1.2,5,1.2,3,2.5,3,dark);
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,2,16),material(0x9ba19a));
+ t.position.set(1.5,6,1.5);g.add(t);
+ g.position.set(x,0,z);scene.add(g);
+ obstacle(x+1.5,z+1.5,3.2);
+}
+waterTank(-87,-76);
+
+function solar(x,z){
+ const g=new THREE.Group();
+ for(let i=0;i<3;i++){
+  const p=box(g,3,.12,2,0,1+i*.1,i*1.8,material(0x243c51));
+  p.rotation.x=-.18;
+ }
+ g.position.set(x,0,z);scene.add(g);
+ obstacle(x,z,3);
+}
+solar(76,75);
+solar(-100,15);
+
+/* شخصية اللاعب */
 const player=new THREE.Group();
-const skin=mat(0xc99b76),shirt=mat(0x244c87),pants=mat(0x34383d);
-box(player,.75,1,.42,0,1.35,0,shirt);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),skin);
-head.position.y=2.2;
-player.add(head);
-
-const leftArm=new THREE.Group(),rightArm=new THREE.Group();
-player.add(leftArm,rightArm);
-box(leftArm,.19,.75,.2,0,-.32,0,shirt);
-box(rightArm,.19,.75,.2,0,-.32,0,shirt);
-leftArm.position.set(-.48,1.72,0);
-rightArm.position.set(.48,1.72,0);
-
+const skin=material(0xc99b76),shirt=material(0x244c87),pants=material(0x34383d);
+box(player,.72,1,.4,0,1.35,0,shirt);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.27,14,10),skin);
+head.position.y=2.05;player.add(head);
 const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
-player.add(leftLeg,rightLeg);
-box(leftLeg,.27,.8,.3,0,-.4,0,pants);
-box(rightLeg,.27,.8,.3,0,-.4,0,pants);
-box(leftLeg,.29,.15,.48,0,-.82,-.07,black);
-box(rightLeg,.29,.15,.48,0,-.82,-.07,black);
-leftLeg.position.set(-.2,.95,0);
-rightLeg.position.set(.2,.95,0);
-player.position.set(-5,.08,8);
+const leftArm=new THREE.Group(),rightArm=new THREE.Group();
+player.add(leftLeg,rightLeg,leftArm,rightArm);
+box(leftLeg,.25,.8,.27,0,-.4,0,pants);
+box(rightLeg,.25,.8,.27,0,-.4,0,pants);
+box(leftLeg,.28,.14,.4,0,-.82,-.05,dark);
+box(rightLeg,.28,.14,.4,0,-.82,-.05,dark);
+leftLeg.position.set(-.19,.95,0);
+rightLeg.position.set(.19,.95,0);
+box(leftArm,.17,.68,.18,0,-.3,0,shirt);
+box(rightArm,.17,.68,.18,0,-.3,0,shirt);
+leftArm.position.set(-.46,1.72,0);
+rightArm.position.set(.46,1.72,0);
+player.position.set(-5,.05,65);
 scene.add(player);
 
-/* الهايلكس غمارة */
+/* هايلوكس غمارة قديمة */
 const truck=new THREE.Group();
-const paint=new THREE.MeshStandardMaterial({color:0xe7e5df,metalness:.25,roughness:.5});
-const glass=mat(0x45616a);
+const paint=new THREE.MeshStandardMaterial({color:0xe8e8e4,metalness:.25,roughness:.35});
+const glass=material(0x405e68);
 function part(w,h,d,x,y,z,m){return box(truck,w,h,d,x,y,z,m)}
-
-part(2.1,.45,4.8,0,.85,0,black);
-part(2.25,.25,.18,0,.65,-2.48,mat(0xaaaaaa));
-part(2.25,.25,.18,0,.65,2.48,mat(0xaaaaaa));
-part(2.05,.65,1.45,0,1.45,-1.55,paint);
-part(1.95,1.35,1.85,0,1.75,-.05,paint);
-part(1.68,.82,.035,0,1.95,-.995,glass);
-part(1.68,.75,.035,0,1.92,.89,glass);
-part(.035,.7,1.45,-.99,1.98,-.05,glass);
-part(.035,.7,1.45,.99,1.98,-.05,glass);
-part(2.05,.18,1.95,0,2.52,-.05,paint);
-part(2,.16,1.9,0,1.25,1.62,black);
-part(.13,.65,1.95,-1.02,1.55,1.65,paint);
-part(.13,.65,1.95,1.02,1.55,1.65,paint);
-part(2,.65,.13,0,1.55,2.58,paint);
-part(.48,.3,.06,-.68,1.42,-2.29,mat(0xffffff));
-part(.48,.3,.06,.68,1.42,-2.29,mat(0xffffff));
+part(2.1,.42,4.7,0,.85,0,dark);
+part(2.15,.55,1.5,0,1.35,-1.55,paint);
+part(2,1.3,1.85,0,1.65,-.05,paint);
+part(1.65,.8,.04,0,1.88,-1,glass);
+part(1.65,.72,.04,0,1.86,.9,glass);
+part(.04,.7,1.4,-1,1.8,-.05,glass);
+part(.04,.7,1.4,1,1.8,-.05,glass);
+part(2.1,.15,1.9,0,2.34,-.05,paint);
+part(2,.14,1.8,0,1.22,1.6,dark);
+part(.13,.65,1.8,-1.02,1.48,1.6,paint);
+part(.13,.65,1.8,1.02,1.48,1.6,paint);
+part(2,.65,.13,0,1.48,2.5,paint);
+part(2.15,.2,.15,0,.65,-2.4,dark);
+const lamp=material(0xffffff);
+part(.45,.3,.05,-.68,1.35,-2.3,lamp);
+part(.45,.3,.05,.68,1.35,-2.3,lamp);
 
 const wheels=[];
 function wheel(x,z){
- const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.32,20),black);
- w.rotation.z=Math.PI/2;
- w.position.set(x,.57,z);
- truck.add(w);
- wheels.push(w);
- const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.34,16),mat(0xbdbdbd));
- hub.rotation.z=Math.PI/2;
- hub.position.set(x,.57,z);
- truck.add(hub);
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.32,18),dark);
+ w.rotation.z=Math.PI/2;w.position.set(x,.55,z);truck.add(w);wheels.push(w);
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.34,14),material(0xbcbcbc));
+ hub.rotation.z=Math.PI/2;hub.position.set(x,.55,z);truck.add(hub);
 }
 wheel(-1.08,-1.55);wheel(1.08,-1.55);
 wheel(-1.08,1.65);wheel(1.08,1.65);
-truck.position.set(4,0,8);
+truck.position.set(5,0,62);
 scene.add(truck);
 
-/* السكان */
-const villagers=[];
-const villagerColors=[0x244c87,0x8a4934,0x77704b,0xeeeecc,0x4c6654,0x57476d,0xb38b55];
-
-function createVillager(x,z,i){
- const g=new THREE.Group();
- const vSkin=mat(0xc99b76);
- const vShirt=mat(villagerColors[i%villagerColors.length]);
- const vPants=mat(i%2?0x34383d:0x514638);
- box(g,.62,.85,.36,0,1.25,0,vShirt);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),vSkin);
- h.position.y=1.85;
- g.add(h);
- const l=new THREE.Group(),r=new THREE.Group();
- g.add(l,r);
- box(l,.16,.62,.17,0,-.27,0,vShirt);
- box(r,.16,.62,.17,0,-.27,0,vShirt);
- l.position.set(-.39,1.55,0);
- r.position.set(.39,1.55,0);
- const ll=new THREE.Group(),rr=new THREE.Group();
- g.add(ll,rr);
- box(ll,.22,.67,.24,0,-.33,0,vPants);
- box(rr,.22,.67,.24,0,-.33,0,vPants);
- box(ll,.24,.12,.34,0,-.68,-.04,black);
- box(rr,.24,.12,.34,0,-.68,-.04,black);
- ll.position.set(-.16,.92,0);
- rr.position.set(.16,.92,0);
- g.position.set(x,.04,z);
- scene.add(g);
- villagers.push({
-  group:g,x,z,homeX:x,homeZ:z,targetX:x,targetZ:z,
-  leftLeg:ll,rightLeg:rr,leftArm:l,rightArm:r,
-  timer:Math.random()*3,phase:Math.random()*6,
-  speed:1+Math.random()*.4
- });
-}
-
-const starts=[
- [-180,-8],[-145,12],[-110,-10],[-70,25],
- [-30,-8],[10,20],[50,-10],[90,18],
- [130,-8],[175,15],[210,-5],
- [-160,65],[-85,75],[0,75],[80,75],[160,70]
-];
-starts.forEach((p,i)=>createVillager(p[0],p[1],i));
-
-function dist(a,b,c,d){return Math.hypot(a-c,b-d)}
-function wallDistance(x,z,w){
- const vx=w.x2-w.x1,vz=w.z2-w.z1;
- const len=vx*vx+vz*vz;
- let t=len?((x-w.x1)*vx+(z-w.z1)*vz)/len:0;
- t=Math.max(0,Math.min(1,t));
- return dist(x,z,w.x1+t*vx,w.z1+t*vz);
-}
-function hitsStatic(x,z,r){
- if(Math.abs(x)>310||Math.abs(z)>310)return true;
- for(const o of obstacles)if(dist(x,z,o.x,o.z)<r+o.r)return true;
- for(const w of walls)if(wallDistance(x,z,w)<r+.15)return true;
+/* التصادم */
+function hits(x,z,r){
+ if(x-r < -190||x+r>190||z-r < -150||z+r>150)return true;
+ for(const o of obstacles)if(Math.hypot(x-o.x,z-o.z)<r+o.r)return true;
  return false;
 }
-function playerHitsTruck(x,z){
+function playerTruckHit(x,z){
  const dx=x-truck.position.x,dz=z-truck.position.z;
  const c=Math.cos(truck.rotation.y),s=Math.sin(truck.rotation.y);
  const lx=dx*c-dz*s,lz=dx*s+dz*c;
- return Math.abs(lx)<1.55&&Math.abs(lz)<2.75;
-}
-function hitsVillager(x,z,r,ignore=null){
- for(const v of villagers){
-  if(v===ignore)continue;
-  if(dist(x,z,v.x,v.z)<r+.45)return true;
- }
- return false;
-}
-function playerBlocked(x,z){
- return hitsStatic(x,z,.4)||playerHitsTruck(x,z)||hitsVillager(x,z,.4);
-}
-function truckBlocked(x,z){
- return hitsStatic(x,z,2.15)||hitsVillager(x,z,2.15)||
- (!inTruck&&player.visible&&dist(x,z,player.position.x,player.position.z)<2.4);
+ return Math.abs(lx)<1.5&&Math.abs(lz)<2.7;
 }
 
-/* حركة السكان */
-function updateVillagers(dt){
- for(const v of villagers){
-  v.timer-=dt;
-  if(v.timer<=0){
-   const a=Math.random()*Math.PI*2,d=3+Math.random()*7;
-   v.targetX=v.homeX+Math.sin(a)*d;
-   v.targetZ=v.homeZ+Math.cos(a)*d;
-   v.timer=3+Math.random()*5;
-  }
-  const dx=v.targetX-v.x,dz=v.targetZ-v.z;
-  const len=Math.hypot(dx,dz);
-  if(len>.2){
-   const mx=dx/len,mz=dz/len;
-   const step=Math.min(v.speed*dt,len);
-   const nx=v.x+mx*step,nz=v.z+mz*step;
-   if(!hitsStatic(nx,nz,.4)&&!hitsVillager(nx,nz,.4,v)){
-    v.x=nx;v.z=nz;
-   }else{
-    v.timer=0;
-   }
-   v.group.rotation.y=Math.atan2(-mx,-mz);
-   v.phase+=dt*8;
-   v.leftLeg.rotation.x=Math.sin(v.phase)*.45;
-   v.rightLeg.rotation.x=-Math.sin(v.phase)*.45;
-   v.leftArm.rotation.x=-Math.sin(v.phase)*.25;
-   v.rightArm.rotation.x=Math.sin(v.phase)*.25;
-  }else{
-   v.leftLeg.rotation.x*=.8;
-   v.rightLeg.rotation.x*=.8;
-  }
-  v.group.position.set(v.x,.04,v.z);
- }
-}
-
-/* التحكم باللمس */
+/* التحكم */
 let dx=0,dz=0,active=false,running=false,braking=false;
-let inTruck=false,velocity=0;
+let inTruck=false,velocity=0,walkTime=0;
 const pad=document.getElementById('pad');
 const stick=document.getElementById('stick');
 const run=document.getElementById('run');
 const brake=document.getElementById('brake');
 const enter=document.getElementById('enter');
 const horn=document.getElementById('horn');
-const status=document.getElementById('status');
 const speed=document.getElementById('speed');
+const status=document.getElementById('status');
 
 pad.addEventListener('pointerdown',e=>{
- active=true;
- pad.setPointerCapture(e.pointerId);
- moveStick(e);
+ active=true;pad.setPointerCapture(e.pointerId);moveStick(e);
 });
 pad.addEventListener('pointermove',e=>{if(active)moveStick(e)});
 function moveStick(e){
@@ -488,17 +390,17 @@ function moveStick(e){
  let y=e.clientY-r.top-r.height/2;
  const limit=r.width*.34,len=Math.hypot(x,y);
  if(len>limit){x=x/len*limit;y=y/len*limit}
- stick.style.left=(r.width/2-24+x)+'px';
- stick.style.top=(r.height/2-24+y)+'px';
+ stick.style.left=(r.width/2-26+x)+'px';
+ stick.style.top=(r.height/2-26+y)+'px';
  dx=x/limit;dz=y/limit;
 }
-function reset(){
+function resetStick(){
  active=false;dx=0;dz=0;
- stick.style.left=(pad.clientWidth/2-24)+'px';
- stick.style.top=(pad.clientHeight/2-24)+'px';
+ stick.style.left=(pad.clientWidth/2-26)+'px';
+ stick.style.top=(pad.clientHeight/2-26)+'px';
 }
-pad.addEventListener('pointerup',reset);
-pad.addEventListener('pointercancel',reset);
+pad.addEventListener('pointerup',resetStick);
+pad.addEventListener('pointercancel',resetStick);
 
 run.addEventListener('pointerdown',()=>running=true);
 run.addEventListener('pointerup',()=>running=false);
@@ -510,7 +412,7 @@ brake.addEventListener('pointercancel',()=>braking=false);
 brake.addEventListener('pointerleave',()=>braking=false);
 
 /* الكاميرا */
-let cameraYaw=0,cameraPitch=.25;
+let cameraYaw=0,cameraPitch=.22;
 let truckCameraYaw=0,dragging=false,lastX=0,lastY=0;
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.clientX>innerWidth*.38){
@@ -523,7 +425,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
  const mx=e.clientX-lastX,my=e.clientY-lastY;
  if(inTruck)truckCameraYaw-=mx*.008;
  else cameraYaw-=mx*.008;
- cameraPitch=THREE.MathUtils.clamp(cameraPitch+my*.004,-.15,.8);
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+my*.004,-.1,.75);
  lastX=e.clientX;lastY=e.clientY;
 });
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);
@@ -531,10 +433,10 @@ renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
 
 document.getElementById('back').onclick=()=>{
  if(inTruck)truckCameraYaw+=Math.PI;
- else cameraYaw=player.rotation.y+Math.PI;
+ else cameraYaw+=Math.PI;
 };
 
-/* صوت المحرك والبوري */
+/* الصوت */
 let audio=null,osc=null,gain=null,hornOsc=null,hornGain=null;
 function startAudio(){
  if(audio){audio.resume();return}
@@ -543,153 +445,110 @@ function startAudio(){
  audio=new AC();
  osc=audio.createOscillator();
  const filter=audio.createBiquadFilter();
- filter.type='lowpass';filter.frequency.value=400;
+ filter.type='lowpass';filter.frequency.value=450;
  gain=audio.createGain();gain.gain.value=0;
- osc.type='sawtooth';
- osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);
- osc.start();
+ osc.type='sawtooth';osc.connect(filter);
+ filter.connect(gain);gain.connect(audio.destination);osc.start();
  hornOsc=audio.createOscillator();
- hornGain=audio.createGain();
- hornOsc.frequency.value=420;hornGain.gain.value=0;
- hornOsc.connect(hornGain);hornGain.connect(audio.destination);
- hornOsc.start();
+ hornGain=audio.createGain();hornOsc.frequency.value=420;
+ hornGain.gain.value=0;hornOsc.connect(hornGain);
+ hornGain.connect(audio.destination);hornOsc.start();
 }
 horn.addEventListener('pointerdown',()=>{
- if(inTruck){
-  startAudio();
-  if(hornGain)hornGain.gain.setTargetAtTime(.04,audio.currentTime,.03);
- }
+ if(inTruck){startAudio();hornGain?.gain.setTargetAtTime(.05,audio.currentTime,.03)}
 });
-function stopHorn(){
- if(hornGain&&audio)hornGain.gain.setTargetAtTime(0,audio.currentTime,.04);
-}
+function stopHorn(){if(hornGain)hornGain.gain.setTargetAtTime(0,audio.currentTime,.04)}
 horn.addEventListener('pointerup',stopHorn);
 horn.addEventListener('pointercancel',stopHorn);
 
 /* دخول وخروج السيارة */
-enter.addEventListener('click',()=>{
+enter.onclick=()=>{
  startAudio();
  if(!inTruck){
   inTruck=true;player.visible=false;
   truckCameraYaw=0;
-  status.textContent='DRIVING - HILUX';
+  status.textContent='داخل هايلوكس - بني فايد';
   enter.textContent='خروج من السيارة';
  }else{
-  const side=new THREE.Vector3(2.8,0,0).applyAxisAngle(
-   new THREE.Vector3(0,1,0),truck.rotation.y
-  );
-  const nx=truck.position.x+side.x,nz=truck.position.z+side.z;
-  if(playerBlocked(nx,nz)){
+  const side=new THREE.Vector3(2.7,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);
+  const x=truck.position.x+side.x,z=truck.position.z+side.z;
+  if(hits(x,z,.5)||playerTruckHit(x,z)){
    status.textContent='لا توجد مساحة للخروج';
    return;
   }
   inTruck=false;player.visible=true;
-  player.position.set(nx,.08,nz);
+  player.position.set(x,.05,z);
   status.textContent='قرية بني فايد';
   enter.textContent='دخول السيارة';
  }
-});
+};
 
 /* الخريطة المصغرة */
-const mapCanvas=document.getElementById('minimap');
-const ctx=mapCanvas.getContext('2d');
+const map=document.getElementById('minimap');
+const ctx=map.getContext('2d');
 function mapPoint(x,z){
- return{x:(x+325)/650*250,y:(z+325)/650*250};
+ return{x:(x+130)/260*250,y:(z+125)/250*250};
 }
 function drawMap(){
  ctx.clearRect(0,0,250,250);
- ctx.fillStyle='#c5a979';
- ctx.fillRect(0,0,250,250);
-
- function drawRoad(points,width,color){
+ ctx.fillStyle='#c5ad7e';ctx.fillRect(0,0,250,250);
+ function line(points,width,color){
   ctx.beginPath();
   points.forEach((p,i)=>{
    const q=mapPoint(p[0],p[1]);
-   if(i===0)ctx.moveTo(q.x,q.y);
-   else ctx.lineTo(q.x,q.y);
+   if(i===0)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y);
   });
-  ctx.strokeStyle=color;
-  ctx.lineWidth=width;
-  ctx.lineCap='round';
-  ctx.stroke();
+  ctx.lineWidth=width;ctx.strokeStyle=color;
+  ctx.lineCap='round';ctx.stroke();
  }
- drawRoad([[-270,5],[-190,1],[-120,-4],[-55,-1],[10,3],[90,0],[170,-3],[270,4]],7,'#806442');
-
- /* القطعة الزراعية */
- const f=mapPoint(-120,167);
- ctx.fillStyle='#92935e';
- ctx.fillRect(f.x,f.y,100/650*250,75/650*250);
- ctx.strokeStyle='#665b3c';
- ctx.lineWidth=2;
- ctx.strokeRect(f.x,f.y,100/650*250,75/650*250);
-
- /* البيوت */
- ctx.fillStyle='#8e7960';
- for(const h of homes){
-  const p=mapPoint(h[0],h[1]);
-  ctx.fillRect(p.x-3,p.y-2.5,6,5);
- }
-
- /* السيارة */
+ roads.forEach((r,i)=>line(r,i<2?5:3,i%2?'#9d7950':'#d0b78b'));
+ ctx.fillStyle='#8d795f';
+ homes.forEach(h=>{
+  const p=mapPoint(h[0],h[1]);ctx.fillRect(p.x-3,p.y-2,6,5);
+ });
  const t=mapPoint(truck.position.x,truck.position.z);
- ctx.save();ctx.translate(t.x,t.y);ctx.rotate(-truck.rotation.y);
- ctx.fillStyle='white';ctx.fillRect(-4,-7,8,14);
- ctx.restore();
-
- /* اللاعب */
+ ctx.fillStyle='white';ctx.fillRect(t.x-4,t.y-6,8,12);
  const p=mapPoint(player.position.x,player.position.z);
- ctx.fillStyle='#ed2929';
- ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#fff';ctx.lineWidth=2;
- ctx.strokeRect(2,2,246,246);
+ ctx.fillStyle='#ed2929';ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#ffffffaa';ctx.strokeRect(1,1,248,248);
 }
 
-/* التشغيل */
+/* تشغيل اللعبة */
 const clock=new THREE.Clock();
-let walkTime=0,mapTimer=0;
-
+let mapTimer=0;
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
 
- updateVillagers(dt);
- mapTimer+=dt;
- if(mapTimer>.12){mapTimer=0;drawMap()}
-
  const distance=player.position.distanceTo(truck.position);
- enter.style.display=(distance<5||inTruck)?'block':'none';
+ enter.style.display=(distance<6||inTruck)?'block':'none';
  horn.style.display=inTruck?'block':'none';
 
  if(!inTruck){
-  const yaw=cameraYaw;
-  const forwardX=-Math.sin(yaw),forwardZ=-Math.cos(yaw);
-  const rightX=Math.cos(yaw),rightZ=-Math.sin(yaw);
+  const forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw);
+  const rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
   let mx=rightX*dx-forwardX*dz;
   let mz=rightZ*dx-forwardZ*dz;
   const len=Math.hypot(mx,mz);
-
   if(len>.08){
    mx/=len;mz/=len;
    player.rotation.y=Math.atan2(-mx,-mz);
    const step=(running?7:3.8)*dt;
    const nx=player.position.x+mx*step;
    const nz=player.position.z+mz*step;
-
-   if(!playerBlocked(nx,player.position.z))player.position.x=nx;
-   if(!playerBlocked(player.position.x,nz))player.position.z=nz;
-
+   if(!hits(nx,player.position.z,.4)&&!playerTruckHit(nx,player.position.z))
+    player.position.x=nx;
+   if(!hits(player.position.x,nz,.4)&&!playerTruckHit(player.position.x,nz))
+    player.position.z=nz;
    walkTime+=dt*10;
    leftLeg.rotation.x=Math.sin(walkTime)*.55;
    rightLeg.rotation.x=-Math.sin(walkTime)*.55;
-   leftArm.rotation.x=-Math.sin(walkTime)*.4;
-   rightArm.rotation.x=Math.sin(walkTime)*.4;
+   leftArm.rotation.x=-Math.sin(walkTime)*.35;
+   rightArm.rotation.x=Math.sin(walkTime)*.35;
   }else{
-   leftLeg.rotation.x*=.8;
-   rightLeg.rotation.x*=.8;
-   leftArm.rotation.x*=.8;
-   rightArm.rotation.x*=.8;
+   leftLeg.rotation.x*=.8;rightLeg.rotation.x*=.8;
+   leftArm.rotation.x*=.8;rightArm.rotation.x*=.8;
   }
-  player.position.y=.08;
  }else{
   if(braking)velocity*=.88;
   else if(running||dz<-.1)velocity=Math.min(velocity+5*dt,15);
@@ -698,56 +557,47 @@ function animate(){
 
   const oldRotation=truck.rotation.y;
   truck.rotation.y-=dx*velocity*.045*dt;
+  const fx=-Math.sin(truck.rotation.y);
+  const fz=-Math.cos(truck.rotation.y);
+  const nx=truck.position.x+fx*velocity*dt;
+  const nz=truck.position.z+fz*velocity*dt;
 
-  const forward=new THREE.Vector3(
-   -Math.sin(truck.rotation.y),0,-Math.cos(truck.rotation.y)
-  );
-  const oldX=truck.position.x,oldZ=truck.position.z;
-  const nx=oldX+forward.x*velocity*dt;
-  const nz=oldZ+forward.z*velocity*dt;
-
-  if(!truckBlocked(nx,nz)){
+  if(!hits(nx,nz,2.1)){
    truck.position.x=nx;truck.position.z=nz;
   }else{
-   velocity=0;
-   truck.rotation.y=oldRotation;
+   velocity=0;truck.rotation.y=oldRotation;
   }
-
   wheels.forEach(w=>w.rotation.x+=velocity*dt*2);
   speed.textContent=Math.round(Math.abs(velocity)*8);
  }
-
- if(audio){
-  osc.frequency.setTargetAtTime(65+Math.abs(velocity)*8,audio.currentTime,.08);
-  gain.gain.setTargetAtTime(inTruck?.045:0,audio.currentTime,.1);
+ if(audio&&gain){
+  osc.frequency.setTargetAtTime(65+Math.abs(velocity)*8+(running?30:0),audio.currentTime,.08);
+  gain.gain.setTargetAtTime(inTruck?.05:0,audio.currentTime,.1);
  }
 
- const targetObject=inTruck?truck:player;
+ const target=inTruck?truck:player;
  const yaw=inTruck?truck.rotation.y+truckCameraYaw:cameraYaw;
- const distanceCam=inTruck?11:8;
- const heightCam=inTruck?5:3.5;
+ const dist=inTruck?11:8;
+ const height=inTruck?5:3.5;
+ const desired=new THREE.Vector3(
+  target.position.x+Math.sin(yaw)*dist,
+  target.position.y+height+cameraPitch*5,
+  target.position.z+Math.cos(yaw)*dist
+ );
+ camera.position.lerp(desired,.12);
+ camera.lookAt(target.position.x,target.position.y+1.2,target.position.z);
 
- const target=new THREE.Vector3(
-  targetObject.position.x+Math.sin(yaw)*distanceCam,
-  targetObject.position.y+heightCam+cameraPitch*5,
-  targetObject.position.z+Math.cos(yaw)*distanceCam
- );
- camera.position.lerp(target,.12);
- camera.lookAt(
-  targetObject.position.x,
-  targetObject.position.y+1.2,
-  targetObject.position.z
- );
+ mapTimer+=dt;
+ if(mapTimer>.15){mapTimer=0;drawMap()}
  renderer.render(scene,camera);
 }
-
 animate();
 
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
- checkOrientation();
+ orientation();
 });
 </script>
 </body>
