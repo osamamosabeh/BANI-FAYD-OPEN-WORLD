@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ar">
 <head>
@@ -23,6 +24,21 @@ button{color:white;font-weight:bold;border:2px solid white;touch-action:none}
 #horn{position:absolute;right:110px;bottom:120px;padding:12px;border-radius:12px;background:#24618c;display:none}
 #back{position:absolute;top:125px;left:15px;padding:10px 15px;border-radius:12px;background:#66509a}
 #hint{position:absolute;bottom:165px;left:15px;color:white;text-shadow:1px 1px 3px black;font-size:12px;pointer-events:none}
+
+/* الخريطة المصغرة */
+#minimap{
+ position:absolute;
+ top:12px;
+ left:12px;
+ width:145px;
+ height:145px;
+ border:3px solid #e9dfc9;
+ border-radius:13px;
+ background:#c5a979;
+ box-shadow:0 2px 9px #0008;
+ pointer-events:none;
+ z-index:5;
+}
 </style>
 </head>
 <body>
@@ -36,6 +52,8 @@ button{color:white;font-weight:bold;border:2px solid white;touch-action:none}
 <button id="horn">بوري</button>
 <button id="back">خلف</button>
 <div id="hint">اسحب يمين الشاشة لتحريك الكاميرا</div>
+
+<canvas id="minimap" width="290" height="290"></canvas>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -409,13 +427,9 @@ const villagerStarts=[
  [-15,-65],
  [55,55],
  [-55,35],
-
- // تجمع قرب المسجد
  [104,-20],
  [104,-24],
  [104,-28],
-
- // تجمع قرب المدرسة
  [-110,30],
  [-110,34],
  [-110,38]
@@ -527,14 +541,12 @@ function updateVillagers(dt){
 
   const threat=getThreat(v);
 
-  // الهروب عند اقتراب اللاعب أو الهايلوكس
   if(threat){
    if(v.mode!=='flee'||v.timer<.25){
     makeVillagerFlee(v,threat);
    }
   }
 
-  // حالة المحادثة
   if(v.mode==='chat'&&!threat){
    v.chatTimer-=dt;
 
@@ -562,15 +574,12 @@ function updateVillagers(dt){
    continue;
   }
 
-  // تحديث وقت الحركة
   v.timer-=dt;
 
-  // بعد الهروب يرجع يمشي بشكل طبيعي
   if(v.mode==='flee'&&v.timer<=0){
    chooseWanderTarget(v);
   }
 
-  // اختيار هدف جديد أو التوقف للحديث
   if(v.mode==='wander'&&v.timer<=0){
 
    const partner=findChatPartner(v);
@@ -584,7 +593,6 @@ function updateVillagers(dt){
    chooseWanderTarget(v);
   }
 
-  // الحركة نحو الهدف
   const dx=v.targetX-v.x;
   const dz=v.targetZ-v.z;
   const length=Math.hypot(dx,dz);
@@ -605,7 +613,6 @@ function updateVillagers(dt){
     v.z=nz;
 
    }else{
-    // إذا وجد عائق يغير اتجاهه بدل الدوران في مكانه
     if(v.mode==='flee'){
      v.timer=0;
     }else{
@@ -816,6 +823,114 @@ enter.addEventListener('click',()=>{
  }
 });
 
+// ===============================
+// الخريطة المصغرة
+// ===============================
+
+const mapCanvas=document.getElementById('minimap');
+const mapCtx=mapCanvas.getContext('2d');
+let mapTimer=0;
+
+function worldToMap(x,z){
+ return {
+  x:(x+130)/260*290,
+  y:(z+150)/300*290
+ };
+}
+
+function drawMap(){
+ const ctx=mapCtx;
+ ctx.clearRect(0,0,290,290);
+
+ // الأرض
+ ctx.fillStyle='#c5a979';
+ ctx.fillRect(0,0,290,290);
+
+ // رسم الطرق
+ function mapRoad(points,width,color){
+  ctx.beginPath();
+  points.forEach((p,i)=>{
+   const q=worldToMap(p[0],p[1]);
+   if(i===0)ctx.moveTo(q.x,q.y);
+   else ctx.lineTo(q.x,q.y);
+  });
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  ctx.stroke();
+ }
+
+ mapRoad([[0,-145],[1,-95],[-2,-55],[1,-10],[-3,35],[4,80],[0,145]],9,'#806442');
+ mapRoad([[-3,-10],[-25,-12],[-48,-20],[-70,-35]],5,'#dfc99d');
+ mapRoad([[-3,35],[-25,45],[-48,58],[-72,65]],5,'#806442');
+ mapRoad([[0,-55],[25,-60],[48,-72],[75,-85]],5,'#dfc99d');
+ mapRoad([[1,80],[25,88],[48,100],[75,115]],5,'#806442');
+ mapRoad([[35,-5],[55,0],[75,15],[95,28]],4,'#dfc99d');
+ mapRoad([[-35,0],[-52,-5],[-65,5],[-85,15]],4,'#dfc99d');
+ mapRoad([[35,55],[52,48],[68,40],[90,35]],4,'#806442');
+ mapRoad([[-40,80],[-55,95],[-75,105]],4,'#dfc99d');
+
+ // البيوت
+ ctx.fillStyle='#8e7960';
+ for(const h of homes){
+  const p=worldToMap(h[0],h[1]);
+  ctx.fillRect(p.x-4,p.y-3,8,6);
+ }
+
+ // معالم القرية
+ function landmark(x,z,color){
+  const p=worldToMap(x,z);
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,5,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ landmark(-92,30,'#3478c5'); // المدرسة
+ landmark(90,-20,'#eeeeee'); // المسجد
+ landmark(86,76,'#d4a72c');  // خزان المياه
+
+ // الهايلوكس
+ const t=worldToMap(truck.position.x,truck.position.z);
+ ctx.save();
+ ctx.translate(t.x,t.y);
+ ctx.rotate(-truck.rotation.y);
+ ctx.fillStyle='#ffffff';
+ ctx.strokeStyle='#222222';
+ ctx.lineWidth=2;
+ ctx.fillRect(-5,-8,10,16);
+ ctx.strokeRect(-5,-8,10,16);
+ ctx.restore();
+
+ // اللاعب
+ const p=worldToMap(player.position.x,player.position.z);
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.rotate(-player.rotation.y);
+ ctx.fillStyle='#ff3030';
+ ctx.beginPath();
+ ctx.moveTo(0,-8);
+ ctx.lineTo(-6,6);
+ ctx.lineTo(6,6);
+ ctx.closePath();
+ ctx.fill();
+ ctx.restore();
+
+ // إطار الخريطة
+ ctx.strokeStyle='#ffffff88';
+ ctx.lineWidth=2;
+ ctx.strokeRect(2,2,286,286);
+}
+
+function updateMap(dt){
+ mapTimer+=dt;
+ if(mapTimer>=.12){
+  mapTimer=0;
+  drawMap();
+ }
+}
+
 // تشغيل اللعبة
 const clock=new THREE.Clock();
 let walkTime=0;
@@ -826,6 +941,9 @@ function animate(){
 
  // تحديث سكان القرية
  updateVillagers(dt);
+
+ // تحديث الخريطة
+ updateMap(dt);
 
  const distance=player.position.distanceTo(truck.position);
  enter.style.display=(distance<5||inTruck)?'block':'none';
