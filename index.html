@@ -71,7 +71,7 @@ function box(parent,w,h,d,x,y,z,m){
 // الأرضية
 box(scene,500,.2,500,0,-.15,0,sand);
 
-// الطرق الترابية المسطحة
+// الطرق الترابية
 function road(points,width,material){
  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],0,p[1])));
  const pts=curve.getPoints(140);
@@ -116,15 +116,9 @@ for(let z=-125;z<130;z+=12){
 const obstacles=[];
 const walls=[];
 
-function addObstacle(x,z,r){
- obstacles.push({x,z,r});
-}
-function addWall(x1,z1,x2,z2){
- walls.push({x1,z1,x2,z2});
-}
-function wallMesh(parent,w,h,d,x,y,z,m){
- box(parent,w,h,d,x,y,z,m);
-}
+function addObstacle(x,z,r){obstacles.push({x,z,r});}
+function addWall(x1,z1,x2,z2){walls.push({x1,z1,x2,z2});}
+function wallMesh(parent,w,h,d,x,y,z,m){box(parent,w,h,d,x,y,z,m);}
 
 // البيوت
 function house(x,z,w=8,d=7,h=3.5,rotation=0,color=0xe4dfcf){
@@ -236,7 +230,7 @@ for(let i=0;i<55;i++){
  addObstacle(x,z,radius+.2);
 }
 
-// الشخصية البشرية
+// الشخصية الرئيسية
 const player=new THREE.Group();
 const skin=mat(0xc99b76),shirt=mat(0x244c87),pants=mat(0x34383d);
 box(player,.75,1,.42,0,1.35,0,shirt);
@@ -309,7 +303,7 @@ wheel(1.08,1.65);
 truck.position.set(4,0,7);
 scene.add(truck);
 
-// حساب المسافة بين نقطة وقطعة جدار
+// حساب المسافة من الجدار
 function distanceToWall(x,z,w){
  const vx=w.x2-w.x1,vz=w.z2-w.z1;
  const len=vx*vx+vz*vz;
@@ -319,7 +313,7 @@ function distanceToWall(x,z,w){
  return Math.hypot(x-px,z-pz);
 }
 
-// فحص اصطدام جسم دائري بالعوائق
+// فحص العوائق الثابتة
 function hitsStatic(x,z,radius){
  if(x-radius < -124 || x+radius > 124 ||
     z-radius < -144 || z+radius > 144)return true;
@@ -333,17 +327,7 @@ function hitsStatic(x,z,radius){
  return false;
 }
 
-// اصطدام السيارة مع عوائق القرية
-function truckBlocked(x,z){
- if(hitsStatic(x,z,2.15))return true;
-
- if(player.visible && !inTruck){
-  if(Math.hypot(x-player.position.x,z-player.position.z)<2.4)return true;
- }
- return false;
-}
-
-// اصطدام الشخصية مع الهايلوكس
+// اصطدام الشخصية بالسيارة
 function playerHitsTruck(x,z){
  const dx=x-truck.position.x;
  const dz=z-truck.position.z;
@@ -354,10 +338,152 @@ function playerHitsTruck(x,z){
  return Math.abs(lx)<1.55 && Math.abs(lz)<2.75;
 }
 
-// فحص حركة الشخصية
+// ===============================
+// سكان بني فايد
+// ===============================
+
+const villagers=[];
+const villagerShirts=[
+  0x244c87,0x8a4934,0x77704b,0xeeeecc,
+  0x4c6654,0x57476d,0xb38b55,0x555555
+];
+
+function createVillager(x,z,index){
+ const person=new THREE.Group();
+ const vSkin=mat(0xc99b76);
+ const vShirt=mat(villagerShirts[index%villagerShirts.length]);
+ const vPants=mat(index%2?0x34383d:0x514638);
+
+ box(person,.62,.85,.36,0,1.25,0,vShirt);
+
+ const vHead=new THREE.Mesh(
+  new THREE.SphereGeometry(.23,10,8),vSkin
+ );
+ vHead.position.y=1.85;
+ person.add(vHead);
+
+ const armL=new THREE.Group();
+ const armR=new THREE.Group();
+ person.add(armL,armR);
+ box(armL,.16,.62,.17,0,-.27,0,vShirt);
+ box(armR,.16,.62,.17,0,-.27,0,vShirt);
+ armL.position.set(-.39,1.55,0);
+ armR.position.set(.39,1.55,0);
+
+ const legL=new THREE.Group();
+ const legR=new THREE.Group();
+ person.add(legL,legR);
+ box(legL,.22,.67,.24,0,-.33,0,vPants);
+ box(legR,.22,.67,.24,0,-.33,0,vPants);
+ box(legL,.24,.12,.34,0,-.68,-.04,black);
+ box(legR,.24,.12,.34,0,-.68,-.04,black);
+ legL.position.set(-.16,.92,0);
+ legR.position.set(.16,.92,0);
+
+ person.position.set(x,.04,z);
+ scene.add(person);
+
+ villagers.push({
+  group:person,
+  leftLeg:legL,rightLeg:legR,
+  leftArm:armL,rightArm:armR,
+  x:x,z:z,
+  targetX:x,targetZ:z,
+  timer:Math.random()*3,
+  phase:Math.random()*6,
+  speed:1+Math.random()*.45
+ });
+}
+
+// أماكن السكان في القرية
+const villagerStarts=[
+ [-5,-20],
+ [8,45],
+ [15,95],
+ [-10,60],
+ [35,-15],
+ [-15,-65],
+ [55,55],
+ [-55,35]
+];
+villagerStarts.forEach((p,i)=>createVillager(p[0],p[1],i));
+
+// فحص اصطدام السكان مع تجاهل الشخصية نفسها
+function hitsVillager(x,z,radius,ignore=null){
+ for(const v of villagers){
+  if(v===ignore)continue;
+  if(Math.hypot(x-v.x,z-v.z)<radius+.48)return true;
+ }
+ return false;
+}
+
+// تحريك السكان في القرية
+function updateVillagers(dt){
+ for(const v of villagers){
+  v.timer-=dt;
+
+  if(v.timer<=0){
+   v.timer=2+Math.random()*4;
+   const angle=Math.random()*Math.PI*2;
+   const distance=2+Math.random()*5;
+   v.targetX=v.x+Math.sin(angle)*distance;
+   v.targetZ=v.z+Math.cos(angle)*distance;
+  }
+
+  const dx=v.targetX-v.x;
+  const dz=v.targetZ-v.z;
+  const length=Math.hypot(dx,dz);
+
+  if(length>.15){
+   const mx=dx/length;
+   const mz=dz/length;
+   const step=Math.min(v.speed*dt,length);
+   const nx=v.x+mx*step;
+   const nz=v.z+mz*step;
+
+   // الشخصية تتجاهل نفسها وتتفادى بقية السكان
+   if(!hitsStatic(nx,nz,.42)&&
+      !hitsVillager(nx,nz,.42,v)&&
+      !playerHitsTruck(nx,nz)){
+    v.x=nx;
+    v.z=nz;
+   }else{
+    v.timer=0;
+   }
+
+   v.group.rotation.y=Math.atan2(-mx,-mz);
+   v.phase+=dt*7;
+   v.leftLeg.rotation.x=Math.sin(v.phase)*.5;
+   v.rightLeg.rotation.x=-Math.sin(v.phase)*.5;
+   v.leftArm.rotation.x=-Math.sin(v.phase)*.3;
+   v.rightArm.rotation.x=Math.sin(v.phase)*.3;
+  }else{
+   v.leftLeg.rotation.x*=.8;
+   v.rightLeg.rotation.x*=.8;
+   v.leftArm.rotation.x*=.8;
+   v.rightArm.rotation.x*=.8;
+  }
+
+  v.group.position.set(v.x,.04,v.z);
+ }
+}
+
+// اصطدام السيارة
+function truckBlocked(x,z){
+ if(hitsStatic(x,z,2.15))return true;
+ if(hitsVillager(x,z,2.15))return true;
+
+ if(player.visible&&!inTruck){
+  if(Math.hypot(x-player.position.x,z-player.position.z)<2.4)return true;
+ }
+ return false;
+}
+
+// اصطدام الشخصية
 function playerBlocked(x,z){
  if(hitsStatic(x,z,.38))return true;
  if(playerHitsTruck(x,z))return true;
+ if(hitsVillager(x,z,.38))return true;
  return false;
 }
 
@@ -409,8 +535,6 @@ brake.addEventListener('pointercancel',()=>braking=false);
 
 // كاميرا الشخصية والسيارة
 let cameraYaw=0,cameraPitch=.25,dragging=false,lastX=0,lastY=0;
-
-// زاوية مستقلة للكاميرا حول السيارة
 let truckCameraYaw=0;
 let truckFrontView=false;
 
@@ -425,19 +549,12 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 
 renderer.domElement.addEventListener('pointermove',e=>{
  if(!dragging)return;
-
  const moveX=e.clientX-lastX;
  const moveY=e.clientY-lastY;
 
- if(inTruck){
-  // تحريك كاميرا السيارة حول الهايلوكس
-  truckCameraYaw-=moveX*.008;
- }else{
-  // تحريك كاميرا الشخصية
-  cameraYaw-=moveX*.008;
- }
+ if(inTruck)truckCameraYaw-=moveX*.008;
+ else cameraYaw-=moveX*.008;
 
- // نفس التحكم الرأسي في الحالتين
  cameraPitch=THREE.MathUtils.clamp(
   cameraPitch+moveY*.004,-.15,.8
  );
@@ -445,11 +562,10 @@ renderer.domElement.addEventListener('pointermove',e=>{
  lastX=e.clientX;
  lastY=e.clientY;
 });
-
 renderer.domElement.addEventListener('pointerup',()=>dragging=false);
 renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
 
-// زر تغيير اتجاه الكاميرا
+// تغيير اتجاه الكاميرا
 document.getElementById('back').addEventListener('click',()=>{
  if(inTruck){
   truckFrontView=!truckFrontView;
@@ -461,10 +577,12 @@ document.getElementById('back').addEventListener('click',()=>{
 
 // الصوت
 let audio=null,osc=null,gain=null,hornOsc=null,hornGain=null;
+
 function startAudio(){
  if(audio){audio.resume();return}
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)return;
+
  audio=new AC();
  osc=audio.createOscillator();
  const filter=audio.createBiquadFilter();
@@ -477,6 +595,7 @@ function startAudio(){
  filter.connect(gain);
  gain.connect(audio.destination);
  osc.start();
+
  hornOsc=audio.createOscillator();
  hornGain=audio.createGain();
  hornOsc.frequency.value=420;
@@ -485,6 +604,7 @@ function startAudio(){
  hornGain.connect(audio.destination);
  hornOsc.start();
 }
+
 horn.addEventListener('pointerdown',()=>{
  if(inTruck){
   startAudio();
@@ -498,6 +618,7 @@ horn.addEventListener('pointerup',()=>{
 // دخول وخروج السيارة
 enter.addEventListener('click',()=>{
  startAudio();
+
  if(!inTruck){
   inTruck=true;
   player.visible=false;
@@ -507,12 +628,16 @@ enter.addEventListener('click',()=>{
   enter.textContent='خروج من السيارة';
  }else{
   const side=new THREE.Vector3(2.8,0,0).applyAxisAngle(
-   new THREE.Vector3(0,1,0),truck.rotation.y);
-  const nx=truck.position.x+side.x,nz=truck.position.z+side.z;
+   new THREE.Vector3(0,1,0),truck.rotation.y
+  );
+  const nx=truck.position.x+side.x;
+  const nz=truck.position.z+side.z;
+
   if(playerBlocked(nx,nz)){
    status.textContent='لا توجد مساحة للخروج هنا';
    return;
   }
+
   inTruck=false;
   player.visible=true;
   player.position.set(nx,.08,nz);
@@ -528,8 +653,11 @@ let walkTime=0;
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
- const distance=player.position.distanceTo(truck.position);
 
+ // تحديث حركة سكان القرية
+ updateVillagers(dt);
+
+ const distance=player.position.distanceTo(truck.position);
  enter.style.display=(distance<5||inTruck)?'block':'none';
  horn.style.display=inTruck?'block':'none';
  document.getElementById('back').style.display='block';
@@ -538,7 +666,6 @@ function animate(){
   const oldX=player.position.x;
   const oldZ=player.position.z;
 
-  // حركة مستقلة عن دوران الشخصية
   const forwardX=-Math.sin(cameraYaw);
   const forwardZ=-Math.cos(cameraYaw);
   const rightX=Math.cos(cameraYaw);
@@ -551,7 +678,6 @@ function animate(){
   if(length>.08){
    mx/=length;
    mz/=length;
-
    player.rotation.y=Math.atan2(-mx,-mz);
 
    const step=(running?7:3.8)*dt;
@@ -576,13 +702,12 @@ function animate(){
   player.position.y=.08;
 
  }else{
-  // قيادة السيارة
+  // قيادة الهايلوكس
   if(braking)velocity*=.88;
   else if(running||dz<-.1)velocity=Math.min(velocity+5*dt,15);
   else if(dz>.1)velocity=Math.max(velocity-7*dt,-4);
   else velocity*=.985;
 
-  // التوجيه
   const steering=dx*velocity*.045*dt;
   const oldRotation=truck.rotation.y;
   truck.rotation.y-=steering;
@@ -623,14 +748,14 @@ function animate(){
  }
 
  if(audio){
-  osc.frequency.setTargetAtTime(65+Math.abs(velocity)*8+(running?35:0),audio.currentTime,.08);
+  osc.frequency.setTargetAtTime(
+   65+Math.abs(velocity)*8+(running?35:0),audio.currentTime,.08
+  );
   gain.gain.setTargetAtTime(inTruck?.045:0,audio.currentTime,.1);
  }
 
  // الكاميرا
  const targetObject=inTruck?truck:player;
-
- // زاوية السيارة تجمع اتجاهها مع دوران الكاميرا الحر
  const yaw=inTruck
   ?truck.rotation.y+truckCameraYaw
   :cameraYaw;
@@ -645,7 +770,6 @@ function animate(){
  );
 
  camera.position.lerp(target,.12);
-
  camera.lookAt(
   targetObject.position.x,
   targetObject.position.y+1.2,
